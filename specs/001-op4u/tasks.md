@@ -64,18 +64,18 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T012 [P] [US1] Unit test `tests/unit/citation-gate.test.ts` — xác nhận opportunity không có `sources` bị loại, có `sources` được giữ
-- [ ] T013 [P] [US1] Unit test `tests/unit/aggregator.test.ts` — xác nhận gộp nhiều `SpecialistResult`, xếp hạng, và `matchNote` của MỌI opportunity khớp đúng template cố định trong `data-model.md` (không chỉ kiểm tra "không chứa đủ điều kiện" — kiểm tra khớp toàn bộ format, kể cả khi mock Gemini trả text tùy ý cho lý do phù hợp)
+- [x] T012 [P] [US1] Unit test `tests/unit/citation-gate.test.ts` — xác nhận opportunity không có `sources` bị loại, có `sources` được giữ
+- [x] T013 [P] [US1] Unit test `tests/unit/aggregator.test.ts` — xác nhận gộp nhiều `SpecialistResult`, xếp hạng, và `matchNote` của MỌI opportunity khớp đúng template cố định trong `data-model.md` (không chỉ kiểm tra "không chứa đủ điều kiện" — kiểm tra khớp toàn bộ format, kể cả khi mock Gemini trả text tùy ý cho lý do phù hợp)
 
 ### Implementation for User Story 1
 
-- [ ] T014 [P] [US1] `components/SearchForm.tsx` — form nhập tuổi (bắt buộc, validate 13-100 theo `spec.md` Assumptions), tỉnh/thành (tùy chọn), mô tả tự do (bắt buộc)
-- [ ] T015 [P] [US1] `components/SearchProgress.tsx` — hiển thị tiến trình theo tên nhóm đang tìm (nhận danh sách `selectedGroups` đang chạy)
-- [ ] T016 [P] [US1] `components/OpportunityCard.tsx` — hiển thị tên, mô tả, `matchNote` (ngôn ngữ mềm), link nguồn
-- [ ] T017 [US1] `components/ResultGroup.tsx` — 1 nhóm kết quả (label + danh sách `OpportunityCard`), xử lý trường hợp `opportunities: []` (hiển thị "chưa tìm thấy cho nhóm này") — phụ thuộc T016
-- [ ] T018 [US1] `app/api/search/route.ts` — POST handler: validate input (`age` trong khoảng 13-100, `description` không rỗng), gọi `orchestrator` (T009); nếu `needsClarification` và không có `clarifyAnswer` → trả câu hỏi; ngược lại chạy `Promise.all()` gọi `specialist` (T010, tier='vn') cho từng `selectedGroups`, rồi `aggregator` (T011), trả `AggregatedResult` theo `contracts/search-api.md` — lỗi ở 1 nhóm không được làm hỏng response tổng (catch riêng từng promise)
-- [ ] T019 [US1] `app/page.tsx` — màn hình nhập liệu, gọi `POST /api/search`, hiển thị `SearchProgress` khi đang tải, điều hướng sang kết quả khi có `status: "ok"` — phụ thuộc T014, T015, T018
-- [ ] T020 [US1] `app/results/page.tsx` — hiển thị danh sách `ResultGroup` từ kết quả Tầng 1 — phụ thuộc T017, T019
+- [x] T014 [P] [US1] `components/SearchForm.tsx` — form nhập tuổi (bắt buộc, validate 13-100 theo `spec.md` Assumptions), tỉnh/thành (tùy chọn), mô tả tự do (bắt buộc)
+- [x] T015 [P] [US1] `components/SearchProgress.tsx` — hiển thị tiến trình theo tên nhóm đang tìm (nhận danh sách `selectedGroups` đang chạy)
+- [x] T016 [P] [US1] `components/OpportunityCard.tsx` — hiển thị tên, mô tả, `matchNote` (ngôn ngữ mềm), link nguồn
+- [x] T017 [US1] `components/ResultGroup.tsx` — 1 nhóm kết quả (label + danh sách `OpportunityCard`), xử lý trường hợp `opportunities: []` (hiển thị "chưa tìm thấy cho nhóm này") — phụ thuộc T016
+- [x] T018 [US1] `app/api/search/route.ts` — POST handler: validate input (`age` trong khoảng 13-100, `description` không rỗng), gọi `orchestrator` (T009); nếu `needsClarification` và không có `clarifyAnswer` → trả câu hỏi; ngược lại chạy `Promise.all()` gọi `specialist` (T010, tier='vn') cho từng `selectedGroups`, rồi `aggregator` (T011), trả `AggregatedResult` theo `contracts/search-api.md` — lỗi ở 1 nhóm không được làm hỏng response tổng (catch riêng từng promise)
+- [x] T019 [US1] `app/page.tsx` — màn hình nhập liệu, gọi `POST /api/search`, hiển thị `SearchProgress` khi đang tải, điều hướng sang kết quả khi có `status: "ok"` — phụ thuộc T014, T015, T018
+- [x] T020 [US1] `app/results/page.tsx` — hiển thị danh sách `ResultGroup` từ kết quả Tầng 1 — phụ thuộc T017, T019
 
 **Checkpoint**: User Story 1 hoạt động độc lập, kiểm chứng được theo `quickstart.md`
 
@@ -89,13 +89,13 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T021 [P] [US2] Unit test `tests/unit/orchestrator.test.ts` — xác nhận `clarifyQuestion.options` luôn chứa "Bỏ qua, tìm luôn" khi `needsClarification=true`, và không hỏi lại lần 2 trong cùng lượt khi đã có `clarifyAnswer`
+- [x] T021 [P] [US2] Unit test `tests/unit/orchestrator.test.ts` — xác nhận `clarifyQuestion.options` luôn chứa "Bỏ qua, tìm luôn" khi `needsClarification=true`, và không hỏi lại lần 2 trong cùng lượt khi đã có `clarifyAnswer`
 
 ### Implementation for User Story 2
 
-- [ ] T022 [P] [US2] `components/ClarifyQuestion.tsx` — hiển thị câu hỏi dạng nút chọn nhanh từ `clarifyQuestion`, luôn render nút "Bỏ qua, tìm luôn"
-- [ ] T023 [US2] Cập nhật `app/api/search/route.ts` (T018) để nhận `clarifyAnswer` (bao gồm giá trị `"skip"`) trong request body và truyền vào lần gọi `orchestrator` tiếp theo — không tạo file mới, sửa route đã có
-- [ ] T024 [US2] Cập nhật `app/page.tsx` (T019) để hiển thị `ClarifyQuestion` khi response là `status: "needs_clarification"`, gửi lại request kèm `clarifyAnswer` khi người dùng chọn hoặc bấm "Bỏ qua"
+- [x] T022 [P] [US2] `components/ClarifyQuestion.tsx` — hiển thị câu hỏi dạng nút chọn nhanh từ `clarifyQuestion`, luôn render nút "Bỏ qua, tìm luôn"
+- [x] T023 [US2] Cập nhật `app/api/search/route.ts` (T018) để nhận `clarifyAnswer` (bao gồm giá trị `"skip"`) trong request body và truyền vào lần gọi `orchestrator` tiếp theo — không tạo file mới, sửa route đã có
+- [x] T024 [US2] Cập nhật `app/page.tsx` (T019) để hiển thị `ClarifyQuestion` khi response là `status: "needs_clarification"`, gửi lại request kèm `clarifyAnswer` khi người dùng chọn hoặc bấm "Bỏ qua"
 
 **Checkpoint**: User Story 1 và 2 cùng hoạt động độc lập
 
