@@ -122,9 +122,9 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 **Purpose**: Hoàn thiện chất lượng chung trước khi build/deploy (mục 8 tài liệu tham khảo)
 
 - [ ] T028 Chạy toàn bộ kịch bản trong `specs/001-op4u/quickstart.md` thủ công, ghi lại `totalSearchQueriesUsed` thật cho mỗi lượt tìm kiếm
-- [ ] T029 [P] Grep kiểm tra không có field/log nào liên quan định danh cá nhân (CCCD, số tài khoản...) theo lệnh trong `quickstart.md`
+- [x] T029 [P] Grep kiểm tra không có field/log nào liên quan định danh cá nhân (CCCD, số tài khoản...) theo lệnh trong `quickstart.md` — 0 kết quả, đạt
 - [ ] T030 Xác nhận SC-001 (kết quả Tầng 1 dưới 30 giây) bằng đo thời gian thực tế ít nhất 3 lần
-- [ ] T031 [P] Rà soát toàn bộ `matchNote` hiển thị không chứa cụm "đủ điều kiện" (kiểm tra thủ công + đối chiếu test T013)
+- [x] T031 [P] Rà soát toàn bộ `matchNote` hiển thị không chứa cụm "đủ điều kiện" (kiểm tra thủ công + đối chiếu test T013) — xác nhận: cụm này chỉ xuất hiện trong prompt instruction (dặn Gemini không dùng), `matchNote` thực tế build từ template cố định trong `aggregator.ts`, không thể chứa cụm này
 - [ ] T032 Lên kế hoạch thu thập phản hồi người dùng thật (SC-005) — gửi link demo cho ≥3 người quen đa dạng ngành/độ tuổi (Bước 7, mục 8 tài liệu tham khảo), ghi lại số liệu/phản hồi thật để đính kèm Form Hoàn thành AI Riser trước hạn 30/08/2026 — hoạt động ngoài phạm vi code, không có file đích cụ thể
 
 ---
