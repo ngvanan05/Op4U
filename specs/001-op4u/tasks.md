@@ -29,11 +29,11 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 **Purpose**: Khởi tạo project Next.js theo `plan.md`
 
-- [ ] T001 Khởi tạo Next.js 14+ (App Router, TypeScript) trong `Op4U/` — `package.json`, `tsconfig.json`, `next.config.js`, `app/layout.tsx` tối thiểu
-- [ ] T002 [P] Thêm dependency `@google/genai` vào `package.json`
-- [ ] T003 [P] Tạo `.env.example` với `GEMINI_API_KEY=` (không commit `.env.local` thật — thêm vào `.gitignore`)
-- [ ] T004 [P] Tạo `metadata.json` ở gốc repo khai báo `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` (theo mục 6.3 tài liệu tham khảo)
-- [ ] T005 [P] Cấu hình Vitest: `vitest.config.ts` + script `"test": "vitest run"` trong `package.json`
+- [x] T001 Khởi tạo Next.js 14+ (App Router, TypeScript) trong `Op4U/` — `package.json`, `tsconfig.json`, `next.config.js`, `app/layout.tsx` tối thiểu
+- [x] T002 [P] Thêm dependency `@google/genai` vào `package.json`
+- [x] T003 [P] Tạo `.env.example` với `GEMINI_API_KEY=` (không commit `.env.local` thật — thêm vào `.gitignore`)
+- [x] T004 [P] Tạo `metadata.json` ở gốc repo khai báo `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` (theo mục 6.3 tài liệu tham khảo)
+- [x] T005 [P] Cấu hình Vitest: `vitest.config.ts` + script `"test": "vitest run"` trong `package.json`
 
 **Checkpoint**: `npm run dev` chạy được trang trống, `npm run test` chạy được (0 test)
 

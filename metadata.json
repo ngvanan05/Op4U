@@ -1,0 +1,7 @@
+{
+  "name": "Op4U",
+  "description": "Op4U (Opportunities for You) — kể hoàn cảnh của bạn, AI tìm thật trên mạng các cơ hội học bổng, việc làm, khởi nghiệp, trao đổi và chính sách phù hợp, ưu tiên tại Việt Nam, kèm nguồn dẫn chứng thật cho từng kết quả.",
+  "requestFramePermissions": [],
+  "prompt": "Kể tuổi, tỉnh/thành (nếu muốn), và hoàn cảnh của bạn để tìm cơ hội phù hợp.",
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
