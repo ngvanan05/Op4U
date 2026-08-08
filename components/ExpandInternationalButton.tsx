@@ -1,0 +1,18 @@
+interface ExpandInternationalButtonProps {
+  onExpand: () => void;
+  loading: boolean;
+  disabled?: boolean;
+}
+
+/** Nút mở rộng Tầng 2 (FR-005, SC-006) — tự vô hiệu hóa trong lúc tải để tránh gọi trùng lặp. */
+export default function ExpandInternationalButton({
+  onExpand,
+  loading,
+  disabled,
+}: ExpandInternationalButtonProps) {
+  return (
+    <button type="button" onClick={onExpand} disabled={loading || disabled} className="expand-international-button">
+      {loading ? "Đang tìm cơ hội quốc tế..." : "🌍 Xem thêm cơ hội quốc tế"}
+    </button>
+  );
+}

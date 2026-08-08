@@ -2,12 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import ExpandInternationalButton from "../../components/ExpandInternationalButton";
 import ResultGroup from "../../components/ResultGroup";
-import { loadSearchState, type StoredSearchState } from "../../lib/session-storage";
+import { loadSearchState, saveSearchState, type StoredSearchState } from "../../lib/session-storage";
+import type { AggregatedResult } from "../../lib/types";
 
 export default function ResultsPage() {
   const router = useRouter();
   const [state, setState] = useState<StoredSearchState | null>(null);
+  const [expanding, setExpanding] = useState(false);
+  const [expandError, setExpandError] = useState<string | null>(null);
 
   useEffect(() => {
     const stored = loadSearchState();
@@ -17,6 +21,36 @@ export default function ResultsPage() {
     }
     setState(stored);
   }, [router]);
+
+  async function handleExpand() {
+    if (!state || expanding) return; // tránh gọi trùng lặp khi đang tải (SC-006 / Edge Cases)
+    setExpanding(true);
+    setExpandError(null);
+
+    try {
+      const response = await fetch("/api/search/expand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...state.profile, selectedGroups: state.selectedGroups }),
+      });
+      const data: (AggregatedResult & { status: "ok" }) | { status: "error"; message: string } =
+        await response.json();
+
+      if (data.status === "error") {
+        setExpandError(data.message);
+        setExpanding(false);
+        return;
+      }
+
+      const nextState: StoredSearchState = { ...state, globalResult: data };
+      saveSearchState(nextState);
+      setState(nextState);
+    } catch {
+      setExpandError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setExpanding(false);
+    }
+  }
 
   if (!state) return null;
 
@@ -32,6 +66,16 @@ export default function ResultsPage() {
           <ResultGroup key={group.groupId} group={group} />
         ))}
       </div>
+
+      {!state.globalResult && (
+        <ExpandInternationalButton onExpand={handleExpand} loading={expanding} />
+      )}
+
+      {expandError && (
+        <p role="alert" className="results-expand-error">
+          {expandError}
+        </p>
+      )}
 
       {state.globalResult && (
         <div className="results-tier" data-tier="global">

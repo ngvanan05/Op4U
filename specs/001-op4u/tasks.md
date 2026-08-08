@@ -109,9 +109,9 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] `app/api/search/expand/route.ts` — POST handler: nhận `age`/`province`/`description`/`selectedGroups`, chạy `Promise.all()` gọi `specialist` (T010, tier='global') cho từng nhóm, rồi `aggregator` (T011), trả `AggregatedResult` với `tier: "global"` theo `contracts/search-api.md`
-- [ ] T026 [P] [US3] `components/ExpandInternationalButton.tsx` — nút "🌍 Xem thêm cơ hội quốc tế", tự vô hiệu hóa (disabled) trong lúc đang tải để tránh gọi trùng lặp
-- [ ] T027 [US3] Cập nhật `app/results/page.tsx` (T020) để gọi `POST /api/search/expand` khi bấm nút, hiển thị kết quả Tầng 2 tách biệt bên dưới Tầng 1 với nhãn "🌍 Quốc tế" — phụ thuộc T025, T026
+- [x] T025 [US3] `app/api/search/expand/route.ts` — POST handler: nhận `age`/`province`/`description`/`selectedGroups`, chạy `Promise.all()` gọi `specialist` (T010, tier='global') cho từng nhóm, rồi `aggregator` (T011), trả `AggregatedResult` với `tier: "global"` theo `contracts/search-api.md`
+- [x] T026 [P] [US3] `components/ExpandInternationalButton.tsx` — nút "🌍 Xem thêm cơ hội quốc tế", tự vô hiệu hóa (disabled) trong lúc đang tải để tránh gọi trùng lặp
+- [x] T027 [US3] Cập nhật `app/results/page.tsx` (T020) để gọi `POST /api/search/expand` khi bấm nút, hiển thị kết quả Tầng 2 tách biệt bên dưới Tầng 1 với nhãn "🌍 Quốc tế" — phụ thuộc T025, T026
 
 **Checkpoint**: Cả 3 user story hoạt động độc lập và cùng nhau
 
