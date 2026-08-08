@@ -1,0 +1,132 @@
+import { extractJson, getGeminiClient, SPECIALIST_MODEL } from "../gemini-client";
+import { getTopicGroup } from "../topic-groups";
+import type { OpportunitySource, RawOpportunity, SearchProfile, SpecialistResult, Tier, TopicGroupId } from "../types";
+
+interface RawSpecialistOpportunity {
+  id?: string;
+  title?: string;
+  description?: string;
+  matchReason?: string;
+}
+
+interface RawSpecialistResponse {
+  opportunities?: RawSpecialistOpportunity[];
+}
+
+interface GroundingChunk {
+  web?: { uri?: string; title?: string };
+}
+
+interface GroundingSupport {
+  segment?: { startIndex?: number; endIndex?: number };
+  groundingChunkIndices?: number[];
+}
+
+interface GroundingMetadata {
+  groundingChunks?: GroundingChunk[];
+  groundingSupports?: GroundingSupport[];
+  webSearchQueries?: string[];
+}
+
+function chunksToSources(chunks: GroundingChunk[], indices: number[]): OpportunitySource[] {
+  const sources: OpportunitySource[] = [];
+  for (const i of indices) {
+    const web = chunks[i]?.web;
+    if (web?.uri) {
+      sources.push({ title: web.title || web.uri, url: web.uri });
+    }
+  }
+  return sources;
+}
+
+/**
+ * Với mỗi cơ hội thô, tìm các groundingSupports có đoạn text (segment) nằm
+ * trong vùng chứa title/description của cơ hội đó trong response text gốc,
+ * rồi gộp các nguồn (groundingChunks) mà các đoạn đó dẫn chiếu tới.
+ * Nếu không xác định được đoạn nào backing cho cơ hội này → sources rỗng,
+ * và Citation Gate (lib/citation-gate.ts) sẽ loại bỏ nó — "thà thiếu còn hơn sai".
+ */
+function attachSources(
+  raw: RawSpecialistOpportunity[],
+  responseText: string,
+  metadata: GroundingMetadata | undefined
+): RawOpportunity[] {
+  const chunks = metadata?.groundingChunks ?? [];
+  const supports = metadata?.groundingSupports ?? [];
+
+  return raw.map((opp, index) => {
+    const id = opp.id || `opp_${index}`;
+    const title = opp.title || "";
+    const description = opp.description || "";
+
+    let sources: OpportunitySource[] = [];
+    const anchor = title || description;
+    const anchorPos = anchor ? responseText.indexOf(anchor) : -1;
+
+    if (anchorPos >= 0) {
+      const anchorEnd = anchorPos + anchor.length;
+      const overlapping = supports.filter((s) => {
+        const start = s.segment?.startIndex ?? -1;
+        const end = s.segment?.endIndex ?? -1;
+        return start >= 0 && end >= 0 && start < anchorEnd + 200 && end > anchorPos - 200;
+      });
+      const chunkIndices = [...new Set(overlapping.flatMap((s) => s.groundingChunkIndices ?? []))];
+      sources = chunksToSources(chunks, chunkIndices);
+    }
+
+    // Fallback: nếu không match được đoạn cụ thể nhưng đây là group chỉ có 1
+    // cơ hội và có grounding chunks, gán toàn bộ chunks (trường hợp phổ biến
+    // khi Gemini chỉ search rất tập trung cho 1 kết quả duy nhất).
+    if (sources.length === 0 && raw.length === 1 && chunks.length > 0) {
+      sources = chunksToSources(
+        chunks,
+        chunks.map((_, i) => i)
+      );
+    }
+
+    return { id, title, description, sources };
+  });
+}
+
+export async function runSpecialist(
+  groupId: TopicGroupId,
+  tier: Tier,
+  profile: SearchProfile
+): Promise<SpecialistResult> {
+  const group = getTopicGroup(groupId);
+
+  if (tier === "global" && !group.supportsGlobalTier) {
+    return { groupId, tier, rawOpportunities: [], searchQueriesUsed: [] };
+  }
+
+  try {
+    const client = getGeminiClient();
+    const response = await client.models.generateContent({
+      model: SPECIALIST_MODEL,
+      contents: group.buildPrompt(profile, tier),
+      config: {
+        tools: [{ googleSearch: {} }],
+      },
+    });
+
+    const text = response.text ?? "";
+    const metadata = response.candidates?.[0]?.groundingMetadata as GroundingMetadata | undefined;
+    const parsed = extractJson<RawSpecialistResponse>(text);
+    const rawOpportunities = attachSources(parsed?.opportunities ?? [], text, metadata);
+
+    return {
+      groupId,
+      tier,
+      rawOpportunities,
+      searchQueriesUsed: metadata?.webSearchQueries ?? [],
+    };
+  } catch (err) {
+    return {
+      groupId,
+      tier,
+      rawOpportunities: [],
+      searchQueriesUsed: [],
+      error: err instanceof Error ? err.message : "Lỗi không xác định khi tìm kiếm.",
+    };
+  }
+}

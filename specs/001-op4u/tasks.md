@@ -45,12 +45,12 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 **⚠️ CRITICAL**: Không bắt đầu Phase 3+ trước khi Phase này xong
 
-- [ ] T006 Tạo `lib/gemini-client.ts` — khởi tạo `@google/genai` client dùng chung từ `process.env.GEMINI_API_KEY`, throw lỗi rõ ràng nếu thiếu key
-- [ ] T007 [P] Tạo `lib/topic-groups.ts` — định nghĩa 6 `TopicGroup` (scholarship, career, startup, exchange, finance-policy, free-course) theo `data-model.md`, mỗi nhóm có `vnPromptTemplate` và `globalPromptTemplate` (mẫu prompt tham khảo mục 2 tài liệu gốc)
-- [ ] T008 [P] Tạo `lib/citation-gate.ts` — hàm `applyCitationGate(opportunities: Opportunity[]): Opportunity[]` loại bỏ mọi phần tử có `sources.length === 0` (FR-007)
-- [ ] T009 Tạo `lib/agents/orchestrator.ts` (Lớp 1) — gọi `gemini-flash-lite-latest` KHÔNG bật search, nhận `SearchProfile`, trả về `OrchestratorResult` (`selectedGroups`, `needsClarification`, `clarifyQuestion` luôn kèm option "Bỏ qua, tìm luôn" nếu có câu hỏi). **MUST validate `selectedGroups.length` sau khi parse (2 ≤ length ≤ 3)** — cắt bớt nếu Gemini trả >3, bổ sung nhóm mặc định nếu <2 (theo `data-model.md`) — phụ thuộc T006, T007
-- [ ] T010 Tạo `lib/agents/specialist.ts` (Lớp 2) — hàm `runSpecialist(groupId, tier, profile)` dùng `gemini-2.5-flash` (hoặc mới hơn) với `tools: [{googleSearch:{}}]`, chọn prompt theo `tier` ('vn' | 'global') từ `topic-groups.ts`, parse `groundingMetadata` thành `SpecialistResult` (bao gồm `searchQueriesUsed`) — phụ thuộc T006, T007
-- [ ] T011 Tạo `lib/agents/aggregator.ts` (Lớp 3) — gộp nhiều `SpecialistResult`, áp dụng `citation-gate`, xếp hạng, trả `AggregatedResult` theo `contracts/search-api.md`. **MUST sinh `matchNote` bằng template cố định lập trình** (không dùng trực tiếp text tự do từ Gemini) theo đúng công thức trong `data-model.md` — đảm bảo FR-009/SC-003 luôn đúng 100% bất kể LLM trả lời gì — phụ thuộc T008
+- [x] T006 Tạo `lib/gemini-client.ts` — khởi tạo `@google/genai` client dùng chung từ `process.env.GEMINI_API_KEY`, throw lỗi rõ ràng nếu thiếu key
+- [x] T007 [P] Tạo `lib/topic-groups.ts` — định nghĩa 6 `TopicGroup` (scholarship, career, startup, exchange, finance-policy, free-course) theo `data-model.md`, mỗi nhóm có `vnPromptTemplate` và `globalPromptTemplate` (mẫu prompt tham khảo mục 2 tài liệu gốc)
+- [x] T008 [P] Tạo `lib/citation-gate.ts` — hàm `applyCitationGate(opportunities: Opportunity[]): Opportunity[]` loại bỏ mọi phần tử có `sources.length === 0` (FR-007)
+- [x] T009 Tạo `lib/agents/orchestrator.ts` (Lớp 1) — gọi `gemini-flash-lite-latest` KHÔNG bật search, nhận `SearchProfile`, trả về `OrchestratorResult` (`selectedGroups`, `needsClarification`, `clarifyQuestion` luôn kèm option "Bỏ qua, tìm luôn" nếu có câu hỏi). **MUST validate `selectedGroups.length` sau khi parse (2 ≤ length ≤ 3)** — cắt bớt nếu Gemini trả >3, bổ sung nhóm mặc định nếu <2 (theo `data-model.md`) — phụ thuộc T006, T007
+- [x] T010 Tạo `lib/agents/specialist.ts` (Lớp 2) — hàm `runSpecialist(groupId, tier, profile)` dùng `gemini-2.5-flash` (hoặc mới hơn) với `tools: [{googleSearch:{}}]`, chọn prompt theo `tier` ('vn' | 'global') từ `topic-groups.ts`, parse `groundingMetadata` thành `SpecialistResult` (bao gồm `searchQueriesUsed`) — phụ thuộc T006, T007
+- [x] T011 Tạo `lib/agents/aggregator.ts` (Lớp 3) — gộp nhiều `SpecialistResult`, áp dụng `citation-gate`, xếp hạng, trả `AggregatedResult` theo `contracts/search-api.md`. **MUST sinh `matchNote` bằng template cố định lập trình** (không dùng trực tiếp text tự do từ Gemini) theo đúng công thức trong `data-model.md` — đảm bảo FR-009/SC-003 luôn đúng 100% bất kể LLM trả lời gì — phụ thuộc T008
 
 **Checkpoint**: Foundation sẵn sàng — có thể bắt đầu song song các user story
 
