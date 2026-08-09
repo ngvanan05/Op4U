@@ -1,83 +1,117 @@
-# Op4U — Opportunities for You
+<div align="center">
 
-**Kể hoàn cảnh của bạn. AI tìm thật trên mạng. Bạn nhận được cơ hội — kèm nguồn dẫn chứng thật.**
+# Op4U
+### Opportunities for You
 
-Op4U giúp người trẻ Việt Nam khám phá học bổng, việc làm/thực tập, quỹ khởi nghiệp, chương trình trao đổi, chính sách tài chính và khóa học miễn phí phù hợp với hoàn cảnh cá nhân — **ưu tiên tuyệt đối cơ hội tại Việt Nam**, có thể mở rộng xem thêm cơ hội quốc tế trong 1 lần bấm.
+**Kể hoàn cảnh của bạn. AI tìm thật trên mạng. Bạn nhận cơ hội — kèm nguồn dẫn chứng thật.**
 
-> Dự án dự thi **AI Riser Vietnam 2026** · Xây dựng theo phương pháp **Spec-Driven Development** ([Spec Kit](https://github.com/github/spec-kit)) · Deploy qua **Google AI Studio → Cloud Run**
+[![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Gemini API](https://img.shields.io/badge/Gemini_API-Search_Grounding-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Tests](https://img.shields.io/badge/tests-22_passing-brightgreen)](./tests/unit)
+[![AI Riser Vietnam 2026](https://img.shields.io/badge/AI_Riser-Vietnam_2026-FF6B35)](https://www.airiservietnam.com/)
+
+</div>
+
+---
+
+Op4U giúp người trẻ Việt Nam khám phá **học bổng, việc làm & thực tập, quỹ khởi nghiệp, chương trình trao đổi, chính sách tài chính, và khóa học miễn phí** phù hợp với hoàn cảnh cá nhân của mình — **ưu tiên tuyệt đối cơ hội tại Việt Nam**, mở rộng xem thêm cơ hội quốc tế chỉ trong một lần bấm.
+
+Không dữ liệu giả lập. Không AI bịa đặt. Mỗi kết quả hiển thị đều được tìm thấy thật trên Google Search và đi kèm nguồn dẫn chứng để bạn tự kiểm chứng.
+
+## Mục lục
+
+- [Vấn đề & giải pháp](#vấn-đề--giải-pháp)
+- [Tính năng chính](#tính-năng-chính)
+- [Kiến trúc](#kiến-trúc--pipeline-agent-3-lớp)
+- [Tech stack](#tech-stack)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Bắt đầu](#bắt-đầu)
+- [API](#api)
+- [Kiểm thử](#kiểm-thử)
+- [Triển khai](#triển-khai)
+- [Nguyên tắc thiết kế có trách nhiệm](#nguyên-tắc-thiết-kế-có-trách-nhiệm)
+- [Trạng thái dự án](#trạng-thái-dự-án)
+- [License](#license)
 
 ---
 
 ## Vấn đề & giải pháp
 
-Mỗi năm có hàng trăm cơ hội học bổng, việc làm, khởi nghiệp — nhưng người trẻ Việt Nam không biết bắt đầu tìm từ đâu vì thông tin phân tán, và không tự đánh giá được mình có phù hợp hay không.
+> Mỗi năm có hàng trăm cơ hội học bổng, việc làm, khởi nghiệp — nhưng người trẻ Việt Nam không biết bắt đầu tìm từ đâu, vì thông tin phân tán và không tự đánh giá được mình có phù hợp hay không.
 
-Op4U giải quyết việc này bằng một pipeline AI 3 lớp: **phân tích hoàn cảnh → tìm kiếm thật trên Google Search → tổng hợp và xếp hạng** — mọi kết quả hiển thị đều phải có nguồn dẫn chứng thật, không có ngoại lệ.
+Op4U giải quyết vấn đề đó bằng một pipeline AI 3 lớp: **phân tích hoàn cảnh → tìm kiếm thật trên Google Search → tổng hợp và xếp hạng.** Mọi kết quả hiển thị đều phải có nguồn dẫn chứng thật — không có ngoại lệ.
 
 ## Tính năng chính
 
-- 🇻🇳 **Việt Nam là ưu tiên chính, thế giới là mở rộng** — kết quả mặc định luôn ưu tiên cơ hội trong nước hoặc suất dành riêng cho công dân Việt Nam; cơ hội quốc tế chỉ hiện khi người dùng chủ động bấm "Xem thêm cơ hội quốc tế".
-- 🔍 **Search thật, không phải data giả lập** — mỗi agent chuyên đề dùng Google Search grounding của Gemini để tự tìm kiếm và trích dẫn nguồn.
-- 🛡️ **Citation Gate** — bất kỳ kết quả nào không có nguồn thật đi kèm sẽ tự động bị loại bỏ trước khi hiển thị, không bao giờ bịa thông tin.
-- 🗣️ **Ngôn ngữ có trách nhiệm** — không bao giờ khẳng định "bạn đủ điều kiện"; luôn dùng "có khả năng phù hợp, dựa trên [nguồn] — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ", được đảm bảo bằng template cố định trong code (không phó mặc cho AI).
-- ❓ **Hỏi lại tối đa 1 câu** — nếu hoàn cảnh chưa đủ rõ, hệ thống hỏi đúng 1 câu dạng nút chọn nhanh, luôn có lựa chọn "Bỏ qua, tìm luôn".
-- 🔒 **Không tài khoản, không định danh** — không đăng nhập, không lưu CCCD/số tài khoản; chỉ dùng tuổi, tỉnh/thành (tùy chọn) và mô tả tự do trong phạm vi 1 phiên tìm kiếm.
+| | |
+|---|---|
+| **🇻🇳 Việt Nam là ưu tiên chính, thế giới là mở rộng** | Kết quả mặc định luôn ưu tiên cơ hội trong nước hoặc suất dành riêng cho công dân Việt Nam. Cơ hội quốc tế chỉ hiện khi người dùng chủ động bấm "Xem thêm cơ hội quốc tế". |
+| **🔍 Search thật, không data giả lập** | Mỗi agent chuyên đề dùng Google Search grounding của Gemini để tự tìm kiếm và trích dẫn nguồn thật theo thời gian thực. |
+| **🛡️ Citation Gate** | Bất kỳ kết quả nào không có nguồn thật đi kèm sẽ tự động bị loại bỏ trước khi hiển thị — không bao giờ bịa thông tin. |
+| **🗣️ Ngôn ngữ có trách nhiệm** | Không bao giờ khẳng định "bạn đủ điều kiện" — luôn dùng "có khả năng phù hợp, dựa trên [nguồn]...", được ép buộc bằng template cố định trong code, không phó mặc cho AI. |
+| **❓ Hỏi lại tối đa 1 câu** | Nếu hoàn cảnh chưa đủ rõ, hệ thống hỏi đúng 1 câu dạng nút chọn nhanh, luôn có lựa chọn "Bỏ qua, tìm luôn". |
+| **📎 Deadline & giấy tờ cần chuẩn bị** | Nếu nguồn có nêu hạn nộp hoặc giấy tờ cần thiết, hệ thống trích xuất và hiển thị kèm — không suy đoán khi nguồn không đề cập. |
+| **🔎 Minh bạch câu search thật** | Người dùng có thể xem chính xác câu search AI đã dùng cho mỗi nhóm chủ đề, không chỉ đếm số lượt. |
+| **🔒 Không tài khoản, không định danh** | Không đăng nhập, không lưu CCCD/số tài khoản. Chỉ dùng tuổi, tỉnh/thành (tùy chọn) và mô tả tự do, trong phạm vi một phiên tìm kiếm. |
 
 ## Kiến trúc — Pipeline agent 3 lớp
 
-Toàn bộ "agent" là các lệnh gọi Gemini API thuần bằng TypeScript, chạy phía server — **không dùng Google ADK**, để tương thích tối đa với luồng Import from GitHub của Google AI Studio.
+Toàn bộ "agent" là các lệnh gọi Gemini API thuần bằng TypeScript, chạy phía server — **không dùng Google ADK** — để tương thích tối đa với luồng Import from GitHub của Google AI Studio.
 
-```
+```text
 Người dùng nhập: tuổi + tỉnh/thành (tùy chọn) + mô tả tự do
         │
         ▼
-┌─────────────────────────────────────────────┐
-│ Lớp 1 — Điều phối (lib/agents/orchestrator.ts) │
+┌───────────────────────────────────────────────┐
+│ Lớp 1 — Điều phối  (lib/agents/orchestrator.ts)│
 │ gemini-flash-lite-latest · không search        │
 │ → chọn 2-3/6 nhóm chủ đề liên quan nhất        │
 │ → hỏi lại tối đa 1 câu nếu cần                 │
-└─────────────────────────────────────────────┘
+└───────────────────────────────────────────────┘
         │  Promise.all() — chạy song song, không tuần tự
         ▼
-┌─────────────────────────────────────────────┐
-│ Lớp 2 — Chuyên đề (lib/agents/specialist.ts)   │
+┌───────────────────────────────────────────────┐
+│ Lớp 2 — Chuyên đề  (lib/agents/specialist.ts)  │
 │ gemini-2.5-flash · CÓ Google Search grounding  │
 │ → 1 agent dùng chung cho mọi nhóm/tầng,        │
 │   chỉ đổi system prompt (VN ưu tiên ↔ quốc tế) │
-└─────────────────────────────────────────────┘
+└───────────────────────────────────────────────┘
         │
         ▼
-┌─────────────────────────────────────────────┐
-│ Lớp 3 — Tổng hợp (lib/agents/aggregator.ts)    │
+┌───────────────────────────────────────────────┐
+│ Lớp 3 — Tổng hợp  (lib/agents/aggregator.ts)   │
 │ gemini-flash-lite-latest · không search        │
-│ → gộp, xếp hạng theo độ tin cậy nguồn           │
-│ → Citation Gate: loại bỏ kết quả không nguồn    │
+│ → gộp, xếp hạng theo độ tin cậy nguồn          │
+│ → Citation Gate: loại bỏ kết quả không nguồn   │
 │ → sinh matchNote bằng template cố định         │
-└─────────────────────────────────────────────┘
+└───────────────────────────────────────────────┘
         │
         ▼
 Kết quả chia theo nhóm, kèm nút "Xem thêm cơ hội quốc tế"
 (gọi lại Lớp 2 + 3 với tier=global, không chạy lại Lớp 1)
 ```
 
-Toàn bộ đặc tả kỹ thuật đầy đủ (spec, kiến trúc, data model, API contract, task breakdown) nằm ở [`specs/001-op4u/`](./specs/001-op4u/), được xây dựng theo quy trình Spec-Driven Development của [Spec Kit](https://github.com/github/spec-kit).
+Đặc tả kỹ thuật đầy đủ (spec, kiến trúc, data model, API contract, task breakdown) nằm ở [`specs/001-op4u/`](./specs/001-op4u/), xây dựng theo quy trình **Spec-Driven Development** của [GitHub Spec Kit](https://github.com/github/spec-kit).
 
 ## Tech stack
 
-| Thành phần | Công nghệ |
+| Layer | Công nghệ |
 |---|---|
 | Framework | [Next.js 14](https://nextjs.org/) (App Router) + React 18 + TypeScript |
-| AI | [Gemini API](https://ai.google.dev/) qua `@google/genai`, dùng Google Search grounding |
-| Testing | [Vitest](https://vitest.dev/) |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) + [Newsreader](https://fonts.google.com/specimen/Newsreader)/[Inter](https://fonts.google.com/specimen/Inter) (`next/font/google`) |
+| AI | [Gemini API](https://ai.google.dev/) qua `@google/genai`, Google Search grounding |
+| Testing | [Vitest](https://vitest.dev/) — 22 unit test |
 | State | Không database — state chỉ tồn tại trong 1 request hoặc `sessionStorage` phía trình duyệt |
 | Deploy | Google AI Studio (Import from GitHub) → Cloud Run |
 
 ## Cấu trúc thư mục
 
-```
+```text
 Op4U/
 ├── app/
-│   ├── page.tsx                    # Landing page (giới thiệu sản phẩm, CTA vào /search)
+│   ├── page.tsx                    # Landing page — giới thiệu sản phẩm, CTA vào /search
 │   ├── search/page.tsx             # Màn hình nhập liệu + tìm kiếm thật
 │   ├── results/page.tsx            # Màn hình kết quả (Tầng 1 + nút mở rộng Tầng 2)
 │   ├── layout.tsx                  # Root layout — font, TopNav dùng chung mọi trang
@@ -91,12 +125,12 @@ Op4U/
 │   │   └── aggregator.ts           # Lớp 3 — Tổng hợp + Citation Gate
 │   ├── citation-gate.ts            # Lọc bỏ kết quả không nguồn thật
 │   ├── topic-groups.ts             # 6 nhóm chủ đề + prompt template VN/quốc tế
-│   ├── topic-label.ts              # Bỏ emoji khỏi label khi hiển thị UI (không icon)
+│   ├── topic-label.ts              # Bỏ icon khỏi label khi hiển thị UI
 │   ├── gemini-client.ts            # Gemini SDK client dùng chung
 │   ├── session-storage.ts          # Cầu nối state client-side (không lưu trữ lâu dài)
 │   └── types.ts                    # Kiểu dữ liệu dùng chung
 ├── components/                     # TopNav, SearchForm, ClarifyQuestion, ResultGroup, ...
-├── tests/unit/                     # Test cho citation-gate, orchestrator, aggregator, topic-groups
+├── tests/unit/                     # citation-gate, orchestrator, aggregator, topic-groups
 ├── specs/001-op4u/                 # Spec, plan, tasks, research (Spec-Driven Development)
 ├── metadata.json                   # Khai báo capability cho Google AI Studio
 └── .env.example
@@ -112,6 +146,8 @@ Op4U/
 ### Cài đặt
 
 ```bash
+git clone https://github.com/ngvanan05/Op4U.git
+cd Op4U
 npm install
 cp .env.example .env.local
 # điền GEMINI_API_KEY vào .env.local
@@ -129,16 +165,22 @@ Mở [http://localhost:3000](http://localhost:3000).
 | `npm start` | Chạy bản build production |
 | `npm test` | Chạy unit test (Vitest) |
 
-## Kiểm chứng tính năng
-
-Xem [`specs/001-op4u/quickstart.md`](./specs/001-op4u/quickstart.md) để có kịch bản kiểm chứng chi tiết cho từng luồng (tìm cơ hội, câu hỏi làm rõ, mở rộng quốc tế, citation gate).
-
 ## API
 
-Xem contract đầy đủ tại [`specs/001-op4u/contracts/search-api.md`](./specs/001-op4u/contracts/search-api.md).
+Contract đầy đủ tại [`specs/001-op4u/contracts/search-api.md`](./specs/001-op4u/contracts/search-api.md).
 
-- `POST /api/search` — chạy Lớp 1 (nếu cần) + Lớp 2 + Lớp 3 cho Tầng 1 (Việt Nam)
-- `POST /api/search/expand` — chạy Lớp 2 + Lớp 3 cho Tầng 2 (quốc tế), tái sử dụng nhóm chủ đề đã chọn ở Tầng 1
+| Endpoint | Mô tả |
+|---|---|
+| `POST /api/search` | Chạy Lớp 1 (nếu cần) + Lớp 2 + Lớp 3 cho Tầng 1 (Việt Nam) |
+| `POST /api/search/expand` | Chạy Lớp 2 + Lớp 3 cho Tầng 2 (quốc tế), tái sử dụng nhóm chủ đề đã chọn ở Tầng 1 |
+
+## Kiểm thử
+
+```bash
+npm test
+```
+
+22 unit test cho toàn bộ logic lõi: citation gate, orchestrator (chọn nhóm, câu hỏi làm rõ), aggregator (matchNote, xếp hạng, tổng hợp), topic-groups (prompt building). Kịch bản kiểm chứng thủ công đầy đủ (search thật, deadline, giấy tờ, mở rộng quốc tế) nằm ở [`specs/001-op4u/quickstart.md`](./specs/001-op4u/quickstart.md).
 
 ## Triển khai
 
@@ -151,10 +193,31 @@ Chi tiết đầy đủ ở [`spec-ky-thuat-hoan-chinh-co-hoi-cua-toi.md`](./spe
 
 ## Nguyên tắc thiết kế có trách nhiệm
 
-- **Không bịa nguồn**: mọi cơ hội hiển thị đều phải đi qua Citation Gate.
-- **Không khẳng định chắc chắn**: ngôn ngữ luôn ở dạng gợi ý, khuyến khích người dùng tự kiểm chứng.
-- **Không thu thập dữ liệu định danh**: không đăng nhập, không CCCD/số tài khoản, không lưu trữ lâu dài.
+- **Không bịa nguồn** — mọi cơ hội hiển thị đều phải đi qua Citation Gate.
+- **Không khẳng định chắc chắn** — ngôn ngữ luôn ở dạng gợi ý, khuyến khích người dùng tự kiểm chứng.
+- **Không thu thập dữ liệu định danh** — không đăng nhập, không CCCD/số tài khoản, không lưu trữ lâu dài.
+
+## Trạng thái dự án
+
+Checklist theo yêu cầu nộp bài AI Riser Vietnam 2026 (hạn **30/08/2026**):
+
+- [x] Ứng dụng hoàn chỉnh — 3 user story (tìm cơ hội, câu hỏi làm rõ, mở rộng quốc tế), 22 test pass, build production sạch
+- [ ] Test với `GEMINI_API_KEY` thật, đo thời gian phản hồi và số lượt search thực tế
+- [ ] Import vào Google AI Studio
+- [ ] Deploy Cloud Run
+- [ ] Thu thập phản hồi từ ≥3 người dùng thật
+- [ ] Demo Video (YouTube, công khai)
+- [ ] Bài đăng LinkedIn
+- [ ] Nộp Form Hoàn thành AI Riser
 
 ## License
 
 Dự án prototype cho cuộc thi AI Riser Vietnam 2026. Chưa xác định license chính thức.
+
+---
+
+<div align="center">
+
+Xây dựng bằng phương pháp **Spec-Driven Development** · Thiết kế lấy cảm hứng editorial, tối giản · Made in Vietnam 🇻🇳
+
+</div>
