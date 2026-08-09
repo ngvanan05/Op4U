@@ -78,7 +78,10 @@ Ràng buộc:
 
 ## POST /api/search/expand
 
-Chạy Lớp 2 + Lớp 3 cho **Tầng 2 (quốc tế)**, dùng lại `selectedGroups` đã có từ response Tầng 1 — không chạy lại Lớp 1.
+Chạy Lớp 2 + Lớp 3 cho danh sách nhóm chỉ định, không chạy lại Lớp 1. Có 2 công dụng tùy `tier`:
+
+1. **`tier: "global"`** (mặc định nếu bỏ trống) — mở rộng quốc tế, dùng lại `selectedGroups` đã có từ response Tầng 1.
+2. **`tier: "vn"`** — tìm thêm 1 (hoặc nhiều) nhóm chủ đề **chưa được Lớp 1 chọn**, vẫn ưu tiên Việt Nam. Dùng khi người dùng tự bấm vào nhóm gợi ý ở mục "Nhóm khác bạn có thể xem thêm" trên trang kết quả — cho phép người dùng bù đắp trường hợp Lớp 1 chọn thiếu nhóm liên quan.
 
 ### Request Body
 
@@ -87,12 +90,15 @@ Chạy Lớp 2 + Lớp 3 cho **Tầng 2 (quốc tế)**, dùng lại `selectedGr
   "age": 22,
   "province": "Hồ Chí Minh",
   "description": "Học CNTT, đã tốt nghiệp, muốn tìm học bổng thạc sĩ hoặc thực tập",
-  "selectedGroups": ["scholarship", "career"]
+  "selectedGroups": ["scholarship", "career"],
+  "tier": "global" // "global" (mặc định) | "vn"
 }
 ```
 
 ### Response — kết quả (200)
 
-Cùng shape với response Tầng 1 ở trên, nhưng `"tier": "global"`.
+Cùng shape với response Tầng 1 ở trên, nhưng `"tier"` khớp với giá trị đã gửi.
 
-Ràng buộc: mọi `opportunity.tier` trong response này MUST là `"global"`; client MUST hiển thị gắn nhãn (vd "🌍 Quốc tế") tách biệt khỏi kết quả Tầng 1 đã có (FR-006).
+Ràng buộc:
+- Khi `tier: "global"`: mọi `opportunity.tier` trong response MUST là `"global"`; client MUST hiển thị gắn nhãn (vd "Quốc tế") tách biệt khỏi kết quả Tầng 1 đã có (FR-006); nhóm không hỗ trợ Tầng 2 (`finance-policy`) bị loại khỏi `selectedGroups` trước khi gọi Lớp 2.
+- Khi `tier: "vn"`: mọi nhóm trong `TOPIC_GROUP_IDS` đều hợp lệ, kể cả `finance-policy`; client nối kết quả trả về vào danh sách Tầng 1 đang hiển thị, không tạo khu vực riêng.

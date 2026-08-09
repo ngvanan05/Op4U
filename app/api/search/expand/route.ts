@@ -2,18 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { runSpecialist } from "../../../../lib/agents/specialist";
 import { aggregateResults } from "../../../../lib/agents/aggregator";
 import { getTopicGroup, TOPIC_GROUP_IDS } from "../../../../lib/topic-groups";
-import { AGE_MAX, AGE_MIN, type SearchProfile, type TopicGroupId } from "../../../../lib/types";
+import { AGE_MAX, AGE_MIN, type SearchProfile, type Tier, type TopicGroupId } from "../../../../lib/types";
 
 interface ExpandRequestBody {
   age?: number;
   province?: string | null;
   description?: string;
   selectedGroups?: string[];
+  /** 'global' = mở rộng quốc tế cho các nhóm đã tìm (mặc định, hành vi gốc). 'vn' = tìm thêm 1/nhiều nhóm chưa được Lớp 1 chọn, vẫn ưu tiên Việt Nam. */
+  tier?: Tier;
 }
 
 function validate(
   body: ExpandRequestBody
-): { profile: SearchProfile; selectedGroups: TopicGroupId[] } | { error: string } {
+): { profile: SearchProfile; selectedGroups: TopicGroupId[]; tier: Tier } | { error: string } {
   const age = Number(body.age);
   if (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX) {
     return { error: `Tuổi không hợp lệ. Vui lòng nhập số nguyên từ ${AGE_MIN} đến ${AGE_MAX}.` };
@@ -22,18 +24,28 @@ function validate(
   if (!description) {
     return { error: "Mô tả không được để trống." };
   }
+  const tier: Tier = body.tier === "vn" ? "vn" : "global";
+
   // Nhóm không hỗ trợ Tầng 2 (vd finance-policy — chính sách tài chính chỉ áp dụng trong nước,
-  // xem lib/topic-groups.ts) bị loại ngay ở đây, không gọi specialist cho nhóm đó.
+  // xem lib/topic-groups.ts) chỉ bị loại khi mở rộng quốc tế; ở Tầng 1, mọi nhóm đều hợp lệ.
   const selectedGroups = (body.selectedGroups ?? []).filter(
-    (g): g is TopicGroupId => TOPIC_GROUP_IDS.includes(g as TopicGroupId) && getTopicGroup(g as TopicGroupId).supportsGlobalTier
+    (g): g is TopicGroupId =>
+      TOPIC_GROUP_IDS.includes(g as TopicGroupId) &&
+      (tier === "vn" || getTopicGroup(g as TopicGroupId).supportsGlobalTier)
   );
   if (selectedGroups.length === 0) {
-    return { error: "Không có nhóm nào trong lượt tìm kiếm này hỗ trợ mở rộng quốc tế." };
+    return {
+      error:
+        tier === "global"
+          ? "Không có nhóm nào trong lượt tìm kiếm này hỗ trợ mở rộng quốc tế."
+          : "Thiếu danh sách nhóm chủ đề để tìm thêm.",
+    };
   }
 
   return {
     profile: { age, province: body.province?.trim() || null, description, clarifyAnswer: null },
     selectedGroups,
+    tier,
   };
 }
 
@@ -49,16 +61,16 @@ export async function POST(request: NextRequest) {
   if ("error" in validated) {
     return NextResponse.json({ status: "error", message: validated.error }, { status: 400 });
   }
-  const { profile, selectedGroups } = validated;
+  const { profile, selectedGroups, tier } = validated;
 
   try {
-    // Chạy song song Lớp 2 cho Tầng 2 (quốc tế) — dùng lại đúng các nhóm đã
-    // chọn ở Tầng 1, không chạy lại Lớp 1 (Điều phối).
+    // Chạy song song Lớp 2 cho các nhóm chỉ định (Tầng 1 hoặc Tầng 2 tùy `tier`),
+    // không chạy lại Lớp 1 (Điều phối).
     const specialistResults = await Promise.all(
-      selectedGroups.map((groupId) => runSpecialist(groupId, "global", profile))
+      selectedGroups.map((groupId) => runSpecialist(groupId, tier, profile))
     );
 
-    const aggregated = aggregateResults(specialistResults, selectedGroups, "global");
+    const aggregated = aggregateResults(specialistResults, selectedGroups, tier);
     return NextResponse.json(aggregated);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Lỗi hệ thống không xác định.";

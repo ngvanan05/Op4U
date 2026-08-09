@@ -52,6 +52,7 @@ Op4U giải quyết vấn đề đó bằng một pipeline AI 3 lớp: **phân t
 | **🛡️ Citation Gate** | Bất kỳ kết quả nào không có nguồn thật đi kèm sẽ tự động bị loại bỏ trước khi hiển thị — không bao giờ bịa thông tin. |
 | **🗣️ Ngôn ngữ có trách nhiệm** | Không bao giờ khẳng định "bạn đủ điều kiện" — luôn dùng "có khả năng phù hợp, dựa trên [nguồn]...", được ép buộc bằng template cố định trong code, không phó mặc cho AI. |
 | **❓ Hỏi lại tối đa 1 câu** | Nếu hoàn cảnh chưa đủ rõ, hệ thống hỏi đúng 1 câu dạng nút chọn nhanh, luôn có lựa chọn "Bỏ qua, tìm luôn". |
+| **🔓 Tự chọn tìm thêm nhóm** | Lớp 1 chỉ tự động chọn 2-3/6 nhóm chủ đề (tiết kiệm quota); các nhóm còn lại hiện thành nút ở trang kết quả để người dùng tự bấm tìm thêm nếu muốn — không phụ thuộc hoàn toàn vào lựa chọn của AI. |
 | **📎 Deadline & giấy tờ cần chuẩn bị** | Nếu nguồn có nêu hạn nộp hoặc giấy tờ cần thiết, hệ thống trích xuất và hiển thị kèm — không suy đoán khi nguồn không đề cập. |
 | **🔎 Minh bạch câu search thật** | Người dùng có thể xem chính xác câu search AI đã dùng cho mỗi nhóm chủ đề, không chỉ đếm số lượt. |
 | **🔒 Không tài khoản, không định danh** | Không đăng nhập, không lưu CCCD/số tài khoản. Chỉ dùng tuổi, tỉnh/thành (tùy chọn) và mô tả tự do, trong phạm vi một phiên tìm kiếm. |

@@ -3,15 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ExpandInternationalButton from "../../components/ExpandInternationalButton";
+import MoreTopicGroups from "../../components/MoreTopicGroups";
 import ResultGroup from "../../components/ResultGroup";
 import { loadSearchState, saveSearchState, type StoredSearchState } from "../../lib/session-storage";
-import type { AggregatedResult } from "../../lib/types";
+import { TOPIC_GROUPS } from "../../lib/topic-groups";
+import type { AggregatedResult, TopicGroupId } from "../../lib/types";
 
 export default function ResultsPage() {
   const router = useRouter();
   const [state, setState] = useState<StoredSearchState | null>(null);
   const [expanding, setExpanding] = useState(false);
   const [expandError, setExpandError] = useState<string | null>(null);
+  const [addingGroups, setAddingGroups] = useState<Set<TopicGroupId>>(new Set());
+  const [addGroupError, setAddGroupError] = useState<string | null>(null);
 
   useEffect(() => {
     const stored = loadSearchState();
@@ -31,7 +35,7 @@ export default function ResultsPage() {
       const response = await fetch("/api/search/expand", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...state.profile, selectedGroups: state.selectedGroups }),
+        body: JSON.stringify({ ...state.profile, selectedGroups: state.selectedGroups, tier: "global" }),
       });
       const data: (AggregatedResult & { status: "ok" }) | { status: "error"; message: string } =
         await response.json();
@@ -52,7 +56,54 @@ export default function ResultsPage() {
     }
   }
 
+  async function handleAddGroup(groupId: TopicGroupId) {
+    if (!state || addingGroups.has(groupId) || state.selectedGroups.includes(groupId)) return;
+
+    setAddingGroups((prev) => new Set(prev).add(groupId));
+    setAddGroupError(null);
+
+    try {
+      const response = await fetch("/api/search/expand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...state.profile, selectedGroups: [groupId], tier: "vn" }),
+      });
+      const data: (AggregatedResult & { status: "ok" }) | { status: "error"; message: string } =
+        await response.json();
+
+      if (data.status === "error") {
+        setAddGroupError(data.message);
+        return;
+      }
+
+      setState((current) => {
+        if (!current) return current;
+        const nextState: StoredSearchState = {
+          ...current,
+          selectedGroups: [...current.selectedGroups, groupId],
+          vnResult: {
+            ...current.vnResult,
+            groups: [...current.vnResult.groups, ...data.groups],
+            totalSearchQueriesUsed: current.vnResult.totalSearchQueriesUsed + data.totalSearchQueriesUsed,
+          },
+        };
+        saveSearchState(nextState);
+        return nextState;
+      });
+    } catch {
+      setAddGroupError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setAddingGroups((prev) => {
+        const next = new Set(prev);
+        next.delete(groupId);
+        return next;
+      });
+    }
+  }
+
   if (!state) return null;
+
+  const notSearchedGroups = TOPIC_GROUPS.filter((g) => !state.selectedGroups.includes(g.id));
 
   return (
     <main className="min-h-screen bg-canvas px-lg pb-section pt-xxl sm:px-xl">
@@ -69,6 +120,14 @@ export default function ResultsPage() {
             <ResultGroup key={group.groupId} group={group} />
           ))}
         </div>
+
+        <MoreTopicGroups groups={notSearchedGroups} loadingGroups={addingGroups} onAdd={handleAddGroup} />
+
+        {addGroupError && (
+          <p role="alert" className="font-sans text-body-sm text-semantic-error">
+            {addGroupError}
+          </p>
+        )}
 
         {!state.globalResult && (
           <ExpandInternationalButton onExpand={handleExpand} loading={expanding} />

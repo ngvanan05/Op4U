@@ -19,23 +19,35 @@ export default function SearchProgress({ selectedGroups }: SearchProgressProps) 
     <div
       role="status"
       aria-live="polite"
-      className="relative flex flex-col items-center gap-sm overflow-hidden rounded-xl border border-hairline bg-canvas-soft p-lg text-center"
+      className="relative flex min-h-[220px] flex-col items-center justify-center gap-lg overflow-hidden rounded-xl border border-hairline bg-canvas-soft p-xl text-center"
     >
-      <div className="relative h-16 w-16">
-        <GradientOrb tone={ORB_TONES[selectedGroups.length % ORB_TONES.length]} className="inset-0 h-16 w-16 animate-pulse" />
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        <GradientOrb
+          tone={ORB_TONES[selectedGroups.length % ORB_TONES.length]}
+          blurClassName="blur-md"
+          className="inset-0 h-20 w-20 animate-breathe opacity-90"
+        />
       </div>
 
-      {labels.length === 0 ? (
-        <p className="font-sans text-body-md text-muted">Đang phân tích hoàn cảnh của bạn...</p>
-      ) : (
-        <div className="flex flex-col gap-xxs">
-          {labels.map((label) => (
-            <p key={label} className="font-sans text-body-sm text-muted">
-              Đang tìm {stripEmoji(label)}...
-            </p>
-          ))}
+      <div className="flex flex-col items-center gap-sm">
+        {labels.length === 0 ? (
+          <p className="font-sans text-body-md text-muted">Đang phân tích hoàn cảnh của bạn</p>
+        ) : (
+          <div className="flex flex-col gap-xxs">
+            {labels.map((label) => (
+              <p key={label} className="font-sans text-body-sm text-muted">
+                Đang tìm {stripEmoji(label)}
+              </p>
+            ))}
+          </div>
+        )}
+
+        <div className="flex gap-xxs" aria-hidden="true">
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted [animation-delay:-0.32s]" />
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted [animation-delay:-0.16s]" />
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted" />
         </div>
-      )}
+      </div>
     </div>
   );
 }
