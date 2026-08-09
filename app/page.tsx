@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ClarifyQuestion from "../components/ClarifyQuestion";
+import GradientOrb from "../components/GradientOrb";
 import SearchForm, { type SearchFormValues } from "../components/SearchForm";
 import SearchProgress from "../components/SearchProgress";
 import { saveSearchState } from "../lib/session-storage";
@@ -73,28 +74,42 @@ export default function HomePage() {
   }
 
   return (
-    <main className="home-page">
-      <h1>
-        Op4U — Tìm cơ hội cho bạn
-      </h1>
-      <p className="home-subtitle">
-        Kể hoàn cảnh của bạn, chúng tôi tìm học bổng, việc làm, khởi nghiệp và các cơ hội khác phù hợp —
-        ưu tiên tại Việt Nam, kèm nguồn dẫn chứng thật.
-      </p>
+    <main className="min-h-screen bg-canvas">
+      <section className="relative isolate overflow-hidden px-lg pb-section pt-section sm:px-xl">
+        <GradientOrb tone="mint" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
+        <GradientOrb tone="lavender" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
 
-      {!loading && !clarifyQuestion && <SearchForm onSubmit={handleFormSubmit} disabled={loading} />}
+        <div className="relative mx-auto flex max-w-[720px] flex-col items-center text-center">
+          <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
+            🇻🇳 Ưu tiên cơ hội tại Việt Nam
+          </span>
 
-      {clarifyQuestion && !loading && (
-        <ClarifyQuestion question={clarifyQuestion} onAnswer={handleClarifyAnswer} />
-      )}
+          <h1 className="font-display text-display-lg text-ink sm:text-display-xl md:text-display-mega">
+            Op4U — Tìm cơ hội cho bạn
+          </h1>
 
-      {loading && <SearchProgress selectedGroups={selectedGroups} />}
+          <p className="mt-base max-w-[560px] font-sans text-body-md text-body">
+            Kể hoàn cảnh của bạn, chúng tôi tìm học bổng, việc làm, khởi nghiệp và các cơ hội khác phù hợp —
+            ưu tiên tại Việt Nam, kèm nguồn dẫn chứng thật.
+          </p>
 
-      {error && (
-        <p role="alert" className="home-error">
-          {error}
-        </p>
-      )}
+          <div className="mt-xl w-full max-w-[520px]">
+            {!loading && !clarifyQuestion && <SearchForm onSubmit={handleFormSubmit} disabled={loading} />}
+
+            {clarifyQuestion && !loading && (
+              <ClarifyQuestion question={clarifyQuestion} onAnswer={handleClarifyAnswer} />
+            )}
+
+            {loading && <SearchProgress selectedGroups={selectedGroups} />}
+
+            {error && (
+              <p role="alert" className="mt-base font-sans text-body-sm text-semantic-error">
+                {error}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

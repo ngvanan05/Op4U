@@ -55,40 +55,48 @@ export default function ResultsPage() {
   if (!state) return null;
 
   return (
-    <main className="results-page">
-      <h1>Kết quả cho bạn</h1>
-      <p className="results-search-stats">
-        Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt search thật để tìm kết quả này.
-      </p>
+    <main className="min-h-screen bg-canvas px-lg py-section sm:px-xl">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
+        <header className="flex flex-col items-start gap-sm">
+          <h1 className="font-display text-display-lg text-ink sm:text-display-xl">Kết quả cho bạn</h1>
+          <span className="rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
+            Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt search thật để tìm kết quả này
+          </span>
+        </header>
 
-      <div className="results-tier" data-tier="vn">
-        {state.vnResult.groups.map((group) => (
-          <ResultGroup key={group.groupId} group={group} />
-        ))}
-      </div>
-
-      {!state.globalResult && (
-        <ExpandInternationalButton onExpand={handleExpand} loading={expanding} />
-      )}
-
-      {expandError && (
-        <p role="alert" className="results-expand-error">
-          {expandError}
-        </p>
-      )}
-
-      {state.globalResult && (
-        <div className="results-tier" data-tier="global">
-          <h2 className="results-international-heading">🌍 Cơ hội quốc tế</h2>
-          {state.globalResult.groups.map((group) => (
-            <ResultGroup key={`global-${group.groupId}`} group={group} />
+        <div className="flex flex-col gap-xl" data-tier="vn">
+          {state.vnResult.groups.map((group) => (
+            <ResultGroup key={group.groupId} group={group} />
           ))}
         </div>
-      )}
 
-      <button type="button" onClick={() => router.push("/")}>
-        Tìm lại
-      </button>
+        {!state.globalResult && (
+          <ExpandInternationalButton onExpand={handleExpand} loading={expanding} />
+        )}
+
+        {expandError && (
+          <p role="alert" className="font-sans text-body-sm text-semantic-error">
+            {expandError}
+          </p>
+        )}
+
+        {state.globalResult && (
+          <div className="flex flex-col gap-xl border-t border-hairline pt-xl" data-tier="global">
+            <h2 className="font-display text-display-md text-ink">🌍 Cơ hội quốc tế</h2>
+            {state.globalResult.groups.map((group) => (
+              <ResultGroup key={`global-${group.groupId}`} group={group} />
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="h-10 self-start rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong"
+        >
+          Tìm lại
+        </button>
+      </div>
     </main>
   );
 }

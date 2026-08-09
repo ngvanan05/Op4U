@@ -1,5 +1,24 @@
 import type { Metadata } from "next";
+import { Inter, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
+import "./globals.css";
+
+// Newsreader thay thế Waldenburg (có bản quyền) — có Light 300 thật và phủ
+// đầy đủ dấu tiếng Việt, giữ đúng tinh thần editorial của bộ token gốc.
+const newsreader = Newsreader({
+  subsets: ["latin", "vietnamese"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Op4U — Tìm cơ hội cho bạn",
@@ -8,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={`${newsreader.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

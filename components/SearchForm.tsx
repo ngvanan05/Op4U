@@ -37,9 +37,16 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
     onSubmit({ age: ageNum, province: province.trim() || null, description: description.trim() });
   }
 
+  const inputClasses =
+    "w-full rounded-md border border-hairline-strong bg-surface-card px-base py-sm font-sans text-body-md text-ink placeholder:text-muted-soft focus:border-2 focus:border-ink focus:outline-none disabled:opacity-60";
+  const labelClasses = "flex flex-col gap-xxs text-left font-sans text-body-sm text-body-strong";
+
   return (
-    <form onSubmit={handleSubmit} className="search-form">
-      <label>
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-base rounded-xl border border-hairline bg-surface-card p-lg text-left shadow-soft"
+    >
+      <label className={labelClasses}>
         Tuổi <span aria-hidden="true">*</span>
         <input
           type="number"
@@ -49,10 +56,11 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
           max={AGE_MAX}
           required
           disabled={disabled}
+          className={inputClasses}
         />
       </label>
 
-      <label>
+      <label className={labelClasses}>
         Tỉnh/thành (tùy chọn)
         <input
           type="text"
@@ -60,10 +68,11 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
           onChange={(e) => setProvince(e.target.value)}
           placeholder="VD: Hồ Chí Minh"
           disabled={disabled}
+          className={inputClasses}
         />
       </label>
 
-      <label>
+      <label className={labelClasses}>
         Kể về bạn — đang học/làm gì, đang tìm cơ hội gì?
         <textarea
           value={description}
@@ -72,16 +81,21 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
           rows={4}
           required
           disabled={disabled}
+          className={`${inputClasses} resize-none`}
         />
       </label>
 
       {error && (
-        <p role="alert" className="search-form-error">
+        <p role="alert" className="font-sans text-body-sm text-semantic-error">
           {error}
         </p>
       )}
 
-      <button type="submit" disabled={disabled}>
+      <button
+        type="submit"
+        disabled={disabled}
+        className="mt-xxs h-10 rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-colors hover:bg-primary-active disabled:opacity-60"
+      >
         Tìm cơ hội
       </button>
     </form>
