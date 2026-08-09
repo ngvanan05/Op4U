@@ -39,3 +39,9 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Dev tooling internals — not part of the shipped product, không cần cho
+# Google AI Studio (Import from GitHub) hay để chạy app. Giữ lại trên máy để
+# tiếp tục dùng Claude Code / spec-kit, nhưng không đẩy lên GitHub.
+.claude/
+.specify/
