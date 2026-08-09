@@ -43,7 +43,7 @@ const GROUP_DEFINITIONS: GroupDefinition[] = [
   },
   {
     id: "finance-policy",
-    label: "🏛️ Chính sách tài chính trong nước",
+    label: "🏛️ Chính sách hỗ trợ trong nước",
     supportsGlobalTier: false,
     vnScope:
       "chính sách hỗ trợ tài chính/phúc lợi 100% trong nước Việt Nam (theo tỉnh/thành nếu người dùng cung cấp). ĐẶC BIỆT QUAN TRỌNG: đây là nhóm nhạy cảm nhất, chỉ liệt kê thông tin có nguồn chính thức rõ ràng (cổng thông tin chính phủ, bộ ngành, báo chí uy tín) — thà thiếu còn hơn sai",

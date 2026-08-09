@@ -1,5 +1,6 @@
 import { applyCitationGate } from "../citation-gate";
 import { getTopicGroup } from "../topic-groups";
+import { stripEmoji } from "../topic-label";
 import type { AggregatedResult, Opportunity, ResultGroup, SpecialistResult, Tier, TopicGroupId } from "../types";
 
 /**
@@ -42,7 +43,7 @@ export function aggregateResults(
     const opportunities = rankOpportunities(applyCitationGate(toOpportunities(result)));
     return {
       groupId: result.groupId,
-      label: group.label,
+      label: stripEmoji(group.label),
       opportunities,
       searchQueries: result.searchQueriesUsed,
       ...(result.error ? { error: result.error } : {}),

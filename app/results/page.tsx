@@ -50,7 +50,7 @@ export default function ResultsPage() {
       saveSearchState(nextState);
       setState(nextState);
     } catch {
-      setExpandError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+      setExpandError("Op4U đang gặp trục trặc khi tìm kiếm. Vui lòng thử lại sau ít phút.");
     } finally {
       setExpanding(false);
     }
@@ -91,7 +91,7 @@ export default function ResultsPage() {
         return nextState;
       });
     } catch {
-      setAddGroupError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+      setAddGroupError("Op4U đang gặp trục trặc khi tìm kiếm. Vui lòng thử lại sau ít phút.");
     } finally {
       setAddingGroups((prev) => {
         const next = new Set(prev);
@@ -109,10 +109,15 @@ export default function ResultsPage() {
     <main className="min-h-screen bg-canvas px-lg pb-section pt-xxl sm:px-xl">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
         <header className="flex flex-col items-start gap-sm">
-          <h1 className="font-display text-display-lg text-ink sm:text-display-xl">Kết quả cho bạn</h1>
+          <h1 className="font-display text-display-lg text-ink sm:text-display-xl">
+            Cơ hội Op4U tìm được cho bạn
+          </h1>
           <span className="rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
-            Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt search thật để tìm kết quả này
+            Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt tìm kiếm thật để có kết quả này
           </span>
+          <p className="font-sans text-body-sm text-muted">
+            Mọi cơ hội bên dưới đều dẫn nguồn thật — hãy tự kiểm tra chi tiết trước khi nộp hồ sơ.
+          </p>
         </header>
 
         <div className="flex flex-col gap-xl" data-tier="vn">

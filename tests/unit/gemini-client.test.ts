@@ -9,7 +9,7 @@ describe("describeGeminiError", () => {
 
     const message = describeGeminiError(rawQuotaError);
 
-    expect(message).toContain("hết lượt tìm kiếm miễn phí");
+    expect(message).toContain("tạm chạm giới hạn");
     expect(message).not.toContain("RESOURCE_EXHAUSTED");
     expect(message).not.toContain("{");
   });
@@ -29,7 +29,7 @@ describe("describeGeminiError", () => {
 
     const message = describeGeminiError(rawLongError);
 
-    expect(message).toBe("Không thể kết nối tới Gemini API lúc này. Vui lòng thử lại sau.");
+    expect(message).toBe("Op4U đang gặp trục trặc khi tìm kiếm. Vui lòng thử lại sau ít phút.");
   });
 
   it("xử lý được giá trị không phải Error instance", () => {

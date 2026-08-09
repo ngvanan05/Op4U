@@ -53,7 +53,7 @@ export function describeGeminiError(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
 
   if (/429|quota|resource_exhausted/i.test(raw)) {
-    return "Đã hết lượt tìm kiếm miễn phí cho hôm nay (giới hạn Gemini API free tier). Vui lòng thử lại sau, hoặc nâng cấp gói API tại Google AI Studio.";
+    return "Op4U đã tìm kiếm rất nhiều hôm nay và tạm chạm giới hạn. Vui lòng quay lại sau nhé — cảm ơn bạn đã thông cảm.";
   }
 
   // Thông báo tự viết trong code (vd thiếu GEMINI_API_KEY) thường ngắn và
@@ -63,5 +63,5 @@ export function describeGeminiError(err: unknown): string {
     return raw;
   }
 
-  return "Không thể kết nối tới Gemini API lúc này. Vui lòng thử lại sau.";
+  return "Op4U đang gặp trục trặc khi tìm kiếm. Vui lòng thử lại sau ít phút.";
 }

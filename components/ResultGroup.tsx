@@ -13,7 +13,7 @@ export default function ResultGroup({ group }: ResultGroupProps) {
         {group.searchQueries.length > 0 && (
           <details className="font-sans text-caption text-muted">
             <summary className="cursor-pointer select-none text-caption-uppercase text-muted hover:text-ink">
-              {group.searchQueries.length} câu search đã dùng
+              {group.searchQueries.length} câu tìm kiếm đã dùng
             </summary>
             <ul className="mt-xxs flex flex-wrap gap-xs">
               {group.searchQueries.map((query) => (
@@ -31,11 +31,12 @@ export default function ResultGroup({ group }: ResultGroupProps) {
 
       {group.error ? (
         <p className="rounded-lg border border-hairline bg-canvas-soft px-base py-sm font-sans text-body-sm text-muted">
-          Không thể tìm cho nhóm này lúc này ({group.error}). Các nhóm khác vẫn hiển thị bình thường.
+          Op4U gặp trục trặc khi tìm nhóm này ({group.error}). Các nhóm khác vẫn hiển thị bình thường.
         </p>
       ) : group.opportunities.length === 0 ? (
         <p className="rounded-lg border border-hairline bg-canvas-soft px-base py-sm font-sans text-body-sm text-muted">
-          Chưa tìm thấy cơ hội phù hợp cho nhóm này.
+          Lần này Op4U chưa tìm thấy nguồn đủ tin cậy cho nhóm này. Thà không hiển thị còn hơn đưa thông tin
+          chưa chắc chắn.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-base sm:grid-cols-2 lg:grid-cols-3">

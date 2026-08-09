@@ -32,7 +32,7 @@ export default function SearchProgress({ selectedGroups }: SearchProgressProps) 
 
       <div className="flex flex-col items-center gap-sm">
         {labels.length === 0 ? (
-          <p className="font-sans text-body-md text-muted">Đang phân tích hoàn cảnh của bạn</p>
+          <p className="font-sans text-body-md text-muted">Đang phân tích hoàn cảnh của bạn...</p>
         ) : (
           <div className="flex flex-col gap-xxs">
             {labels.map((label) => (

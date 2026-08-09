@@ -57,7 +57,7 @@ export default function SearchPage() {
       });
       router.push("/results");
     } catch {
-      setError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+      setError("Op4U đang gặp trục trặc khi tìm kiếm. Vui lòng thử lại sau ít phút.");
       setLoading(false);
     }
   }
@@ -85,12 +85,12 @@ export default function SearchPage() {
           </span>
 
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl">
-            Tìm cơ hội cho bạn
+            Kể cho Op4U nghe về bạn
           </h1>
 
           <p className="mt-base max-w-[560px] font-sans text-body-md text-body">
-            Kể hoàn cảnh của bạn, chúng tôi tìm học bổng, việc làm, khởi nghiệp và các cơ hội khác phù hợp —
-            ưu tiên tại Việt Nam, kèm nguồn dẫn chứng thật.
+            Càng cụ thể, kết quả càng đúng. Op4U ưu tiên tìm cơ hội tại Việt Nam trước, rồi mở rộng ra quốc tế
+            nếu bạn muốn — mọi kết quả đều kèm nguồn dẫn chứng.
           </p>
 
           <div className="mt-xl w-full max-w-[520px]">

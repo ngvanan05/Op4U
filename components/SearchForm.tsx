@@ -23,8 +23,12 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (!age) {
+      setError("Vui lòng nhập tuổi để Op4U tìm đúng cơ hội cho bạn.");
+      return;
+    }
     const ageNum = Number(age);
-    if (!age || !Number.isInteger(ageNum) || ageNum < AGE_MIN || ageNum > AGE_MAX) {
+    if (!Number.isInteger(ageNum) || ageNum < AGE_MIN || ageNum > AGE_MAX) {
       setError(`Tuổi không hợp lệ. Vui lòng nhập số nguyên từ ${AGE_MIN} đến ${AGE_MAX}.`);
       return;
     }
@@ -79,7 +83,7 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="VD: Học CNTT, đã tốt nghiệp, muốn tìm học bổng thạc sĩ hoặc cơ hội thực tập"
+          placeholder="VD: Mình 22 tuổi, học Công nghệ thông tin, vừa tốt nghiệp, tiếng Anh IELTS 6.5, muốn tìm học bổng thạc sĩ hoặc cơ hội thực tập ngành AI."
           rows={4}
           required
           disabled={disabled}
@@ -100,6 +104,8 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
       >
         Tìm cơ hội
       </button>
+
+      <p className="text-center font-sans text-caption text-muted-soft">Op4U không lưu thông tin của bạn.</p>
     </form>
   );
 }

@@ -7,41 +7,41 @@ const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Kể về bạn",
-    body: "Tuổi, tỉnh/thành (tùy chọn), và một đoạn mô tả tự do về hoàn cảnh của bạn.",
+    body: "Tuổi, tỉnh/thành (tùy chọn) và vài dòng về hoàn cảnh của bạn. Không cần tạo tài khoản.",
   },
   {
     step: "02",
-    title: "AI tìm kiếm thật",
-    body: "Không dữ liệu giả lập — AI tìm trực tiếp trên Google, ưu tiên nguồn tại Việt Nam.",
+    title: "Op4U tìm thật",
+    body: "Không dùng dữ liệu dựng sẵn. Op4U tìm trực tiếp trên Google ngay lúc bạn hỏi, ưu tiên nguồn tại Việt Nam.",
   },
   {
     step: "03",
-    title: "Nhận cơ hội kèm nguồn thật",
-    body: "Mỗi kết quả đều có link nguồn để bạn tự kiểm chứng trước khi nộp hồ sơ.",
+    title: "Nhận cơ hội kèm bằng chứng",
+    body: "Mỗi kết quả đều dẫn link nguồn thật để bạn tự kiểm chứng trước khi nộp hồ sơ.",
   },
 ];
 
 const TOPIC_DESCRIPTIONS: Record<string, string> = {
   scholarship: "Học bổng trong nước và các suất dành riêng cho công dân Việt Nam trong chương trình quốc tế.",
   career: "Việc làm, thực tập tại Việt Nam hoặc chương trình quốc tế có tuyển người Việt.",
-  startup: "Quỹ đầu tư, chương trình hỗ trợ khởi nghiệp tại Việt Nam theo tỉnh/thành.",
-  exchange: "Trao đổi thanh niên, chương trình lãnh đạo trẻ dành cho công dân Việt Nam.",
-  "finance-policy": "Chính sách hỗ trợ tài chính, phúc lợi trong nước theo tỉnh/thành.",
-  "free-course": "Khóa học, chứng chỉ miễn phí bằng tiếng Việt hoặc tổ chức tại Việt Nam.",
+  startup: "Quỹ đầu tư, chương trình hỗ trợ khởi nghiệp tại Việt Nam theo từng tỉnh/thành.",
+  exchange: "Chương trình trao đổi, đào tạo lãnh đạo trẻ dành cho công dân Việt Nam.",
+  "finance-policy": "Chính sách hỗ trợ tài chính, phúc lợi trong nước theo từng tỉnh/thành.",
+  "free-course": "Khóa học, chứng chỉ miễn phí bằng tiếng Việt hoặc do tổ chức tại Việt Nam cung cấp.",
 };
 
 const TRUST_PRINCIPLES = [
   {
-    title: "Citation Gate",
-    body: "Không có nguồn thật, không hiển thị. Không bao giờ bịa thông tin.",
+    title: "Không nguồn, không hiển thị",
+    body: "Cơ hội nào không tìm được nguồn thật, Op4U ẩn đi. Không bao giờ bịa thông tin.",
   },
   {
-    title: "Ngôn ngữ có trách nhiệm",
-    body: "Không bao giờ nói bạn “đủ điều kiện” — luôn khuyến khích bạn tự kiểm tra.",
+    title: "Nói thẳng, không hứa hão",
+    body: "Op4U không bao giờ khẳng định bạn “chắc chắn đủ điều kiện” — luôn nhắc bạn tự kiểm tra lại tại nguồn gốc.",
   },
   {
     title: "Không thu thập dữ liệu cá nhân",
-    body: "Không tài khoản, không CCCD, không lưu trữ lâu dài.",
+    body: "Không tài khoản, không CCCD, không lưu trữ lâu dài. Tôn trọng quyền riêng tư của bạn theo Luật Bảo vệ dữ liệu cá nhân 2026.",
   },
 ];
 
@@ -59,11 +59,12 @@ export default function LandingPage() {
           </span>
 
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl md:text-display-mega">
-            Op4U — Opportunities for You
+            Op4U — Cơ hội đang chờ bạn
           </h1>
 
           <p className="mt-base max-w-[560px] font-sans text-body-md text-body">
-            Kể hoàn cảnh của bạn. AI tìm thật trên mạng. Bạn nhận được cơ hội — kèm nguồn dẫn chứng thật.
+            Kể hoàn cảnh của bạn. Op4U tìm thật trên mạng những học bổng, việc làm, cơ hội khởi nghiệp phù hợp —
+            ưu tiên tại Việt Nam, kèm nguồn dẫn chứng để bạn tự kiểm tra.
           </p>
 
           <div className="mt-xl flex flex-wrap items-center justify-center gap-sm">
@@ -87,11 +88,11 @@ export default function LandingPage() {
       <section className="bg-canvas-soft px-lg py-section sm:px-xl">
         <div className="mx-auto max-w-[760px] text-center">
           <p className="font-display text-display-sm text-ink sm:text-display-md">
-            Mỗi năm có hàng trăm cơ hội học bổng, việc làm, khởi nghiệp — nhưng người trẻ Việt Nam không biết
-            bắt đầu tìm từ đâu.
+            Cơ hội thì nhiều. Nhưng "cơ hội nào dành cho tôi?" thì không ai trả lời.
           </p>
           <p className="mt-base font-sans text-body-md text-muted">
-            Thông tin phân tán, không tự đánh giá được mình có phù hợp hay không.
+            Bạn không thiếu thông tin — bạn thiếu một câu trả lời rõ ràng cho chính hoàn cảnh của mình: mình có
+            phù hợp không, và vì sao.
           </p>
         </div>
       </section>
@@ -115,7 +116,7 @@ export default function LandingPage() {
       {/* 6 nhóm chủ đề */}
       <section className="bg-canvas-soft px-lg py-section sm:px-xl">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
-          <h2 className="text-center font-display text-display-md text-ink">6 nhóm cơ hội</h2>
+          <h2 className="text-center font-display text-display-md text-ink">6 nhóm cơ hội Op4U tìm giúp bạn</h2>
           <div className="grid grid-cols-1 gap-base sm:grid-cols-2 lg:grid-cols-3">
             {TOPIC_GROUPS.map((group) => (
               <div key={group.id} className="rounded-xl border border-hairline bg-surface-card p-lg">
