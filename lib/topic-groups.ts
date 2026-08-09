@@ -81,6 +81,8 @@ QUY TẮC BẮT BUỘC:
 - CHỈ liệt kê thông tin có nguồn thật tìm được qua search — TUYỆT ĐỐI không bịa đặt, không suy diễn thông tin không có trong kết quả search.
 - Với mỗi cơ hội, giải thích ngắn gọn TẠI SAO nó phù hợp với hồ sơ người dùng (dùng cho trường "matchReason" — đây là ghi chú nội bộ, không phải câu hiển thị cuối cùng cho người dùng).
 - KHÔNG dùng ngôn ngữ khẳng định chắc chắn "đủ điều kiện" trong bất kỳ trường text nào.
+- "deadline": CHỈ điền nếu nguồn nêu RÕ hạn nộp/hạn chót cụ thể (ngày tháng hoặc "còn X ngày"). Nếu nguồn không đề cập hoặc không chắc chắn, để null — TUYỆT ĐỐI không tự đoán hay ước lượng ngày.
+- "requiredDocuments": CHỈ liệt kê giấy tờ/hồ sơ cần chuẩn bị nếu nguồn có đề cập rõ ràng. Nếu nguồn không nêu, để mảng rỗng [] — không suy đoán giấy tờ "thường cần".
 
 Trả về DUY NHẤT một JSON hợp lệ theo đúng format sau (không thêm text nào khác ngoài JSON):
 {
@@ -89,7 +91,9 @@ Trả về DUY NHẤT một JSON hợp lệ theo đúng format sau (không thêm
       "id": "chuoi-id-duy-nhat",
       "title": "Tên cơ hội",
       "description": "Mô tả ngắn gọn",
-      "matchReason": "Lý do phù hợp với hồ sơ người dùng (ghi chú nội bộ)"
+      "matchReason": "Lý do phù hợp với hồ sơ người dùng (ghi chú nội bộ)",
+      "deadline": "Hạn chót tìm được, vd 'Hạn chót: 30/9/2026', hoặc null nếu nguồn không nêu",
+      "requiredDocuments": ["Giấy tờ tìm được trong nguồn, để mảng rỗng [] nếu không có"]
     }
   ]
 }

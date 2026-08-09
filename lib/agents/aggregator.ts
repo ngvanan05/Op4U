@@ -20,6 +20,8 @@ function toOpportunities(result: SpecialistResult): Opportunity[] {
     description: raw.description,
     matchNote: buildMatchNote(raw.sources[0]?.title ?? "nguồn tìm được"),
     sources: raw.sources,
+    deadline: raw.deadline,
+    requiredDocuments: raw.requiredDocuments,
   }));
 }
 
@@ -42,6 +44,7 @@ export function aggregateResults(
       groupId: result.groupId,
       label: group.label,
       opportunities,
+      searchQueries: result.searchQueriesUsed,
       ...(result.error ? { error: result.error } : {}),
     };
   });

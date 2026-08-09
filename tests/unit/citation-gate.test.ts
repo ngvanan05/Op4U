@@ -11,6 +11,8 @@ function makeOpportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     description: "Mô tả mẫu",
     matchNote: "Đây là cơ hội có khả năng phù hợp, dựa trên Nguồn X — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ.",
     sources: [{ title: "Nguồn X", url: "https://example.com" }],
+    deadline: null,
+    requiredDocuments: [],
     ...overrides,
   };
 }

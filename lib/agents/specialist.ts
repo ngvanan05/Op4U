@@ -7,6 +7,8 @@ interface RawSpecialistOpportunity {
   title?: string;
   description?: string;
   matchReason?: string;
+  deadline?: string | null;
+  requiredDocuments?: string[];
 }
 
 interface RawSpecialistResponse {
@@ -84,7 +86,12 @@ function attachSources(
       );
     }
 
-    return { id, title, description, sources };
+    const deadline = typeof opp.deadline === "string" && opp.deadline.trim() ? opp.deadline.trim() : null;
+    const requiredDocuments = Array.isArray(opp.requiredDocuments)
+      ? opp.requiredDocuments.filter((doc): doc is string => typeof doc === "string" && doc.trim().length > 0)
+      : [];
+
+    return { id, title, description, sources, deadline, requiredDocuments };
   });
 }
 

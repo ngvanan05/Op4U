@@ -7,9 +7,26 @@ interface OpportunityCardProps {
 export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
   return (
     <article className="flex flex-col gap-sm rounded-xl border border-hairline bg-surface-card p-lg transition-shadow hover:shadow-soft">
-      <h3 className="font-sans text-title-md text-ink">{opportunity.title}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-xs">
+        <h3 className="font-sans text-title-md text-ink">{opportunity.title}</h3>
+        {opportunity.deadline && (
+          <span className="whitespace-nowrap rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
+            ⏰ {opportunity.deadline}
+          </span>
+        )}
+      </div>
+
       <p className="font-sans text-body-md text-body">{opportunity.description}</p>
+
+      {opportunity.requiredDocuments.length > 0 && (
+        <p className="font-sans text-body-sm text-body">
+          <span className="text-body-strong">📄 Giấy tờ cần chuẩn bị:</span>{" "}
+          {opportunity.requiredDocuments.join(", ")}
+        </p>
+      )}
+
       <p className="font-sans text-caption text-muted">{opportunity.matchNote}</p>
+
       <ul className="mt-xxs flex flex-wrap gap-xs">
         {opportunity.sources.map((source) => (
           <li key={source.url}>

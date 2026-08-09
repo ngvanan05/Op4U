@@ -49,9 +49,12 @@ Ràng buộc: `options` MUST luôn chứa "Bỏ qua, tìm luôn" (FR-010). Clien
           "title": "Học bổng Thạc sĩ Chính phủ Việt Nam - Đề án 89",
           "description": "Học bổng dành cho giảng viên/nghiên cứu viên trẻ...",
           "matchNote": "Đây là cơ hội có khả năng phù hợp, dựa trên thông báo tuyển sinh Bộ GD&ĐT — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ.",
-          "sources": [{ "title": "Bộ Giáo dục và Đào tạo", "url": "https://..." }]
+          "sources": [{ "title": "Bộ Giáo dục và Đào tạo", "url": "https://..." }],
+          "deadline": "Hạn chót: 30/9/2026",
+          "requiredDocuments": ["CCCD", "Bảng điểm đại học", "Thư giới thiệu"]
         }
-      ]
+      ],
+      "searchQueries": ["học bổng thạc sĩ chính phủ việt nam 2026"]
     }
   ],
   "totalSearchQueriesUsed": 7
@@ -60,6 +63,8 @@ Ràng buộc: `options` MUST luôn chứa "Bỏ qua, tìm luôn" (FR-010). Clien
 Ràng buộc:
 - Mọi `opportunity.sources` MUST có ít nhất 1 phần tử (đã qua citation gate).
 - Mọi `opportunity.matchNote` MUST KHÔNG chứa cụm "đủ điều kiện" (FR-009) — kiểm tra được bằng test.
+- `opportunity.deadline` là `string | null` — CHỈ điền nếu nguồn nêu rõ hạn nộp, không suy đoán. `opportunity.requiredDocuments` là mảng rỗng nếu nguồn không đề cập.
+- `group.searchQueries` = câu search thật đã dùng cho nhóm đó, hiển thị cho người dùng để tăng minh bạch (không chỉ đếm số lượt).
 - Nếu một `groupId` không tìm được opportunity nào có nguồn thật, `opportunities: []` cho nhóm đó (không loại bỏ cả nhóm khỏi `groups`, để UI có thể hiển thị "chưa tìm thấy cho nhóm này" — Edge Cases trong spec).
 
 ### Response — lỗi (400/500)

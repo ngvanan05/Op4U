@@ -8,7 +8,27 @@ interface ResultGroupProps {
 export default function ResultGroup({ group }: ResultGroupProps) {
   return (
     <section className="flex flex-col gap-base">
-      <h2 className="font-display text-display-sm text-ink">{group.label}</h2>
+      <div className="flex flex-wrap items-center gap-sm">
+        <h2 className="font-display text-display-sm text-ink">{group.label}</h2>
+        {group.searchQueries.length > 0 && (
+          <details className="font-sans text-caption text-muted">
+            <summary className="cursor-pointer select-none text-caption-uppercase text-muted hover:text-ink">
+              🔍 {group.searchQueries.length} câu search đã dùng
+            </summary>
+            <ul className="mt-xxs flex flex-wrap gap-xs">
+              {group.searchQueries.map((query) => (
+                <li
+                  key={query}
+                  className="rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption text-body"
+                >
+                  {query}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+
       {group.error ? (
         <p className="rounded-lg border border-hairline bg-canvas-soft px-base py-sm font-sans text-body-sm text-muted">
           Không thể tìm cho nhóm này lúc này ({group.error}). Các nhóm khác vẫn hiển thị bình thường.

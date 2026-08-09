@@ -47,6 +47,8 @@ Input của một lượt tìm kiếm (từ `spec.md` — Key Entities: Hồ sơ
 | `description` | `string` | Mô tả ngắn |
 | `matchNote` | `string` | Câu diễn đạt mềm bắt buộc, KHÔNG được chứa "đủ điều kiện" (FR-009). **Sinh bằng code, không phó mặc cho LLM**: `aggregator.ts` MUST build chuỗi này từ template cố định `` `Đây là cơ hội có khả năng phù hợp, dựa trên ${sourceTitle} — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ.` `` (nội suy tên nguồn đầu tiên trong `sources`), không dùng trực tiếp text tự do do Gemini trả về cho trường này — prompt chỉ dùng để Gemini đánh giá mức độ phù hợp/lý do, không dùng để tạo câu hiển thị cuối cùng. |
 | `sources` | `{ title: string; url: string }[]` | **Tối thiểu 1 phần tử** — nếu rỗng, `citation-gate.ts` MUST loại bỏ opportunity này trước khi trả về client (FR-007) |
+| `deadline` | `string \| null` | Nguyên văn hạn nộp tìm được trong nguồn (vd "Hạn chót: 30/9/2026"). `null` nếu nguồn không đề cập — prompt MUST cấm suy đoán/ước lượng ngày (không có FR riêng, bổ sung theo yêu cầu người dùng sau khi so sánh với govmind-ai-platform) |
+| `requiredDocuments` | `string[]` | Giấy tờ cần chuẩn bị, trích từ nguồn thật. Mảng rỗng nếu nguồn không đề cập — không suy đoán giấy tờ "thường cần". Đây là mô tả yêu cầu của cơ hội, KHÔNG phải thu thập giấy tờ của người dùng — không vi phạm FR-013 |
 
 ## SpecialistResult (output Lớp 2, trước khi qua citation gate)
 
@@ -54,14 +56,14 @@ Input của một lượt tìm kiếm (từ `spec.md` — Key Entities: Hồ sơ
 |---|---|---|
 | `groupId` | `TopicGroup['id']` | |
 | `tier` | `'vn' \| 'global'` | |
-| `rawOpportunities` | `Opportunity[]` | Có thể chứa phần tử `sources: []` — sẽ bị lọc ở bước tổng hợp |
+| `rawOpportunities` | `Opportunity[]` (gồm cả `deadline`, `requiredDocuments`) | Có thể chứa phần tử `sources: []` — sẽ bị lọc ở bước tổng hợp |
 | `searchQueriesUsed` | `string[]` | Từ `groundingMetadata.webSearchQueries` — dùng để log số lượt search thật (mục 5 tài liệu tham khảo: "log lại số liệu thật khi test") |
 
 ## AggregatedResult (output Lớp 3 / response cuối cùng của API)
 
 | Field | Type | Mô tả |
 |---|---|---|
-| `groups` | `{ groupId: TopicGroup['id']; label: string; opportunities: Opportunity[] }[]` | Đã qua citation gate, đã xếp hạng, chia theo nhóm (FR-014) |
+| `groups` | `{ groupId: TopicGroup['id']; label: string; opportunities: Opportunity[]; searchQueries: string[] }[]` | Đã qua citation gate, đã xếp hạng, chia theo nhóm (FR-014). `searchQueries` = `searchQueriesUsed` của specialist result tương ứng — hiển thị cho người dùng để tăng minh bạch (đã ghi trong tài liệu tham khảo gốc mục 7 nhưng trước đó chưa implement, chỉ có tổng số lượt) |
 | `tier` | `'vn' \| 'global'` | Tầng của response này (1 response chỉ chứa 1 tầng — client gọi lại API với `tier: 'global'` khi bấm mở rộng) |
 | `totalSearchQueriesUsed` | `number` | Tổng số lượt search thật đã dùng — hiển thị/log để theo dõi quota |
 

@@ -129,6 +129,23 @@ Next.js App Router, single project tại gốc `Op4U/`: `app/`, `lib/`, `compone
 
 ---
 
+## Phase 7: Tăng cường minh bạch & dữ liệu cơ hội (bổ sung sau khi so sánh với govmind-ai-platform)
+
+**Bối cảnh**: So sánh Op4U với dự án tham khảo govmind-ai-platform cho thấy 3 điểm đáng bổ sung, không mâu thuẫn với FR-012/FR-013 (không tài khoản, không định danh cá nhân): deadline hạn nộp, giấy tờ cần chuẩn bị (cả hai đều là dữ liệu mô tả *cơ hội*, không phải thu thập từ người dùng), và hiển thị câu search thật (đã dự tính từ tài liệu tham khảo gốc mục 7 nhưng chưa implement).
+
+- [x] T033 [P] Thêm `deadline: string | null` và `requiredDocuments: string[]` vào `Opportunity`/`RawOpportunity` trong `lib/types.ts`; thêm `searchQueries: string[]` vào `ResultGroup`
+- [x] T034 Cập nhật prompt trong `lib/topic-groups.ts` yêu cầu Gemini điền `deadline`/`requiredDocuments` CHỈ khi nguồn nêu rõ, không suy đoán
+- [x] T035 Cập nhật `lib/agents/specialist.ts` parse 2 field mới từ response JSON, validate kiểu dữ liệu (bỏ qua nếu không đúng string/mảng string)
+- [x] T036 Cập nhật `lib/agents/aggregator.ts` truyền `deadline`/`requiredDocuments` qua, gán `searchQueries` cho mỗi `ResultGroup` từ `searchQueriesUsed` của specialist result tương ứng
+- [x] T037 [P] Cập nhật `components/OpportunityCard.tsx` hiển thị badge deadline (nếu có) và danh sách giấy tờ cần chuẩn bị (nếu có)
+- [x] T038 [P] Cập nhật `components/ResultGroup.tsx` hiển thị câu search thật đã dùng cho nhóm đó (dạng `<details>` thu gọn, không chiếm chỗ mặc định)
+- [x] T039 [P] Cập nhật `tests/unit/aggregator.test.ts`: test truyền đúng deadline/requiredDocuments (kể cả null/rỗng), test `searchQueries` gán đúng theo nhóm
+- [x] T040 Đồng bộ `data-model.md` và `contracts/search-api.md` với field mới
+
+**Checkpoint**: `tsc --noEmit`, `npm run build`, `npm test` đều sạch sau khi bổ sung.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

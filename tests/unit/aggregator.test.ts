@@ -14,6 +14,8 @@ function makeSpecialistResult(overrides: Partial<SpecialistResult> = {}): Specia
         title: "Học bổng A",
         description: "Mô tả A",
         sources: [{ title: "Bộ GD&ĐT", url: "https://example.com/a" }],
+        deadline: null,
+        requiredDocuments: [],
       },
     ],
     searchQueriesUsed: ["học bổng thạc sĩ việt nam"],
@@ -31,6 +33,8 @@ describe("aggregateResults", () => {
           // Cố tình mock 1 description "nguy hiểm" — matchNote KHÔNG được lấy từ đây.
           description: "Bạn ĐỦ ĐIỀU KIỆN nhận học bổng này 100%!!!",
           sources: [{ title: "Bộ GD&ĐT", url: "https://example.com/a" }],
+          deadline: null,
+          requiredDocuments: [],
         },
       ],
     });
@@ -47,8 +51,15 @@ describe("aggregateResults", () => {
   it("loại bỏ cơ hội không có nguồn thật qua citation gate", () => {
     const specialistResult = makeSpecialistResult({
       rawOpportunities: [
-        { id: "has-source", title: "A", description: "", sources: [{ title: "X", url: "https://x.com" }] },
-        { id: "no-source", title: "B", description: "", sources: [] },
+        {
+          id: "has-source",
+          title: "A",
+          description: "",
+          sources: [{ title: "X", url: "https://x.com" }],
+          deadline: null,
+          requiredDocuments: [],
+        },
+        { id: "no-source", title: "B", description: "", sources: [], deadline: null, requiredDocuments: [] },
       ],
     });
 
@@ -61,7 +72,14 @@ describe("aggregateResults", () => {
   it("xếp hạng cơ hội có nhiều nguồn hơn lên trước", () => {
     const specialistResult = makeSpecialistResult({
       rawOpportunities: [
-        { id: "one-source", title: "A", description: "", sources: [{ title: "X", url: "https://x.com" }] },
+        {
+          id: "one-source",
+          title: "A",
+          description: "",
+          sources: [{ title: "X", url: "https://x.com" }],
+          deadline: null,
+          requiredDocuments: [],
+        },
         {
           id: "two-sources",
           title: "B",
@@ -70,6 +88,8 @@ describe("aggregateResults", () => {
             { title: "X", url: "https://x.com" },
             { title: "Y", url: "https://y.com" },
           ],
+          deadline: null,
+          requiredDocuments: [],
         },
       ],
     });
@@ -93,6 +113,47 @@ describe("aggregateResults", () => {
     expect(result.tier).toBe("global");
     expect(result.selectedGroups).toEqual(["scholarship"]);
     expect(result.status).toBe("ok");
+  });
+
+  it("giữ nguyên deadline và requiredDocuments từ raw opportunity, không suy đoán khi null/rỗng", () => {
+    const specialistResult = makeSpecialistResult({
+      rawOpportunities: [
+        {
+          id: "with-deadline",
+          title: "A",
+          description: "",
+          sources: [{ title: "X", url: "https://x.com" }],
+          deadline: "Hạn chót: 30/9/2026",
+          requiredDocuments: ["CCCD", "Bảng điểm"],
+        },
+        {
+          id: "without-deadline",
+          title: "B",
+          description: "",
+          sources: [{ title: "X", url: "https://x.com" }],
+          deadline: null,
+          requiredDocuments: [],
+        },
+      ],
+    });
+
+    const result = aggregateResults([specialistResult], ["scholarship"], "vn");
+    const [withDeadline, withoutDeadline] = result.groups[0].opportunities;
+
+    expect(withDeadline.deadline).toBe("Hạn chót: 30/9/2026");
+    expect(withDeadline.requiredDocuments).toEqual(["CCCD", "Bảng điểm"]);
+    expect(withoutDeadline.deadline).toBeNull();
+    expect(withoutDeadline.requiredDocuments).toEqual([]);
+  });
+
+  it("gán searchQueries của mỗi nhóm từ searchQueriesUsed của specialist result tương ứng", () => {
+    const a = makeSpecialistResult({ groupId: "scholarship", searchQueriesUsed: ["q1", "q2"] });
+    const b = makeSpecialistResult({ groupId: "career", searchQueriesUsed: ["q3"] });
+
+    const result = aggregateResults([a, b], ["scholarship", "career"], "vn");
+
+    expect(result.groups[0].searchQueries).toEqual(["q1", "q2"]);
+    expect(result.groups[1].searchQueries).toEqual(["q3"]);
   });
 
   it("giữ error của nhóm nếu specialist trả lỗi, opportunities rỗng", () => {

@@ -47,6 +47,10 @@ export interface Opportunity {
   description: string;
   matchNote: string;
   sources: OpportunitySource[];
+  /** Nguyên văn hạn nộp tìm được trong nguồn (vd "Hạn chót: 30/9/2026"). null nếu nguồn không đề cập — KHÔNG suy đoán. */
+  deadline: string | null;
+  /** Giấy tờ cần chuẩn bị, trích từ nguồn thật. Mảng rỗng nếu nguồn không đề cập. */
+  requiredDocuments: string[];
 }
 
 /** Cơ hội thô trước khi qua citation gate — matchReason là ghi chú nội bộ dùng để build matchNote, không hiển thị trực tiếp cho người dùng (xem lib/agents/aggregator.ts). */
@@ -55,6 +59,8 @@ export interface RawOpportunity {
   title: string;
   description: string;
   sources: OpportunitySource[];
+  deadline: string | null;
+  requiredDocuments: string[];
 }
 
 export interface SpecialistResult {
@@ -69,6 +75,8 @@ export interface ResultGroup {
   groupId: TopicGroupId;
   label: string;
   opportunities: Opportunity[];
+  /** Câu search thật đã dùng cho nhóm này — hiển thị cho người dùng để tăng minh bạch. */
+  searchQueries: string[];
   error?: string;
 }
 
