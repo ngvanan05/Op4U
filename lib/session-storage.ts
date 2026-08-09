@@ -31,9 +31,3 @@ export function loadSearchState(): StoredSearchState | null {
     return null;
   }
 }
-
-export function updateGlobalResult(globalResult: AggregatedResult): void {
-  const current = loadSearchState();
-  if (!current) return;
-  saveSearchState({ ...current, globalResult });
-}

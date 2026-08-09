@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runSpecialist } from "../../../../lib/agents/specialist";
 import { aggregateResults } from "../../../../lib/agents/aggregator";
-import { TOPIC_GROUP_IDS } from "../../../../lib/topic-groups";
+import { getTopicGroup, TOPIC_GROUP_IDS } from "../../../../lib/topic-groups";
 import { AGE_MAX, AGE_MIN, type SearchProfile, type TopicGroupId } from "../../../../lib/types";
 
 interface ExpandRequestBody {
@@ -22,11 +22,13 @@ function validate(
   if (!description) {
     return { error: "Mô tả không được để trống." };
   }
-  const selectedGroups = (body.selectedGroups ?? []).filter((g): g is TopicGroupId =>
-    TOPIC_GROUP_IDS.includes(g as TopicGroupId)
+  // Nhóm không hỗ trợ Tầng 2 (vd finance-policy — chính sách tài chính chỉ áp dụng trong nước,
+  // xem lib/topic-groups.ts) bị loại ngay ở đây, không gọi specialist cho nhóm đó.
+  const selectedGroups = (body.selectedGroups ?? []).filter(
+    (g): g is TopicGroupId => TOPIC_GROUP_IDS.includes(g as TopicGroupId) && getTopicGroup(g as TopicGroupId).supportsGlobalTier
   );
   if (selectedGroups.length === 0) {
-    return { error: "Thiếu danh sách nhóm chủ đề để mở rộng tìm kiếm." };
+    return { error: "Không có nhóm nào trong lượt tìm kiếm này hỗ trợ mở rộng quốc tế." };
   }
 
   return {

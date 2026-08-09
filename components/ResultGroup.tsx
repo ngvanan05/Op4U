@@ -39,8 +39,8 @@ export default function ResultGroup({ group }: ResultGroupProps) {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-base sm:grid-cols-2 lg:grid-cols-3">
-          {group.opportunities.map((opp) => (
-            <OpportunityCard key={opp.id} opportunity={opp} />
+          {group.opportunities.map((opp, index) => (
+            <OpportunityCard key={`${opp.id}-${index}`} opportunity={opp} />
           ))}
         </div>
       )}

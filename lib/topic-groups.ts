@@ -1,4 +1,4 @@
-import type { SearchProfile, Tier, TopicGroup, TopicGroupId } from "./types";
+import { SKIP_CLARIFY_OPTION, type SearchProfile, type Tier, type TopicGroup, type TopicGroupId } from "./types";
 
 interface GroupDefinition {
   id: TopicGroupId;
@@ -62,7 +62,7 @@ function profileContext(profile: SearchProfile): string {
   const parts = [`Tuổi: ${profile.age}`];
   if (profile.province) parts.push(`Tỉnh/thành: ${profile.province}`);
   parts.push(`Mô tả của người dùng: "${profile.description}"`);
-  if (profile.clarifyAnswer && profile.clarifyAnswer !== "skip") {
+  if (profile.clarifyAnswer && profile.clarifyAnswer !== SKIP_CLARIFY_OPTION) {
     parts.push(`Thông tin làm rõ thêm: "${profile.clarifyAnswer}"`);
   }
   return parts.join("\n");

@@ -53,13 +53,16 @@ specs/001-op4u/
 
 ```text
 app/
-├── page.tsx                    # Màn hình nhập liệu (tuổi, tỉnh/thành, mô tả tự do)
-├── layout.tsx
+├── page.tsx                    # Landing page — giới thiệu sản phẩm, CTA vào /search (bổ sung sau MVP)
+├── layout.tsx                  # Root layout — font, TopNav dùng chung mọi trang
+├── search/
+│   └── page.tsx                 # Màn hình nhập liệu (tuổi, tỉnh/thành, mô tả tự do) + tìm kiếm thật
 ├── results/
 │   └── page.tsx                 # Màn hình kết quả (chia theo nhóm, nút "Xem thêm cơ hội quốc tế")
 └── api/
     └── search/
-        └── route.ts             # POST — nhận hồ sơ tìm kiếm, chạy pipeline 3 lớp, trả kết quả
+        ├── route.ts             # POST — nhận hồ sơ tìm kiếm, chạy pipeline 3 lớp, trả kết quả Tầng 1
+        └── expand/route.ts      # POST — chạy Lớp 2+3 cho Tầng 2, lọc bỏ nhóm không hỗ trợ quốc tế
 
 lib/
 ├── agents/
@@ -68,21 +71,24 @@ lib/
 │   └── aggregator.ts            # Lớp 3 — gộp, xếp hạng, giữ nguyên citation
 ├── citation-gate.ts             # Lọc bỏ kết quả không có nguồn thật trong grounding metadata
 ├── topic-groups.ts              # Định nghĩa 6 nhóm chủ đề + system prompt template cho từng nhóm/tầng
+├── topic-label.ts               # stripEmoji() — bỏ icon khỏi label khi hiển thị UI
 └── gemini-client.ts             # Khởi tạo & wrap Gemini SDK client dùng chung
 
 components/
+├── TopNav.tsx                    # Nav dùng chung mọi trang, đổi CTA/back-link theo route
 ├── SearchForm.tsx                # Form nhập tuổi/tỉnh-thành/mô tả
 ├── ClarifyQuestion.tsx           # UI câu hỏi làm rõ dạng nút chọn nhanh + nút "Bỏ qua, tìm luôn"
 ├── SearchProgress.tsx            # Hiển thị tiến trình theo tên nhóm đang tìm
-├── ResultGroup.tsx               # 1 nhóm kết quả (vd "🎓 Học bổng")
-├── OpportunityCard.tsx           # 1 cơ hội — tên, mô tả, mức độ phù hợp (ngôn ngữ mềm), link nguồn
+├── ResultGroup.tsx               # 1 nhóm kết quả
+├── OpportunityCard.tsx           # 1 cơ hội — tên, mô tả, mức độ phù hợp (ngôn ngữ mềm), deadline, giấy tờ, link nguồn
 └── ExpandInternationalButton.tsx # Nút "Xem thêm cơ hội quốc tế" (kích hoạt Tầng 2)
 
 tests/
 └── unit/
     ├── citation-gate.test.ts
     ├── orchestrator.test.ts
-    └── aggregator.test.ts
+    ├── aggregator.test.ts
+    └── topic-groups.test.ts
 
 metadata.json                     # Khai báo MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API cho AI Studio
 ```

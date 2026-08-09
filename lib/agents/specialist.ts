@@ -30,11 +30,21 @@ interface GroundingMetadata {
   webSearchQueries?: string[];
 }
 
+/** Chỉ chấp nhận http(s) — phòng thủ chiều sâu trước khi url được render thành href trong UI. */
+function isSafeHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function chunksToSources(chunks: GroundingChunk[], indices: number[]): OpportunitySource[] {
   const sources: OpportunitySource[] = [];
   for (const i of indices) {
     const web = chunks[i]?.web;
-    if (web?.uri) {
+    if (web?.uri && isSafeHttpUrl(web.uri)) {
       sources.push({ title: web.title || web.uri, url: web.uri });
     }
   }

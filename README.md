@@ -16,7 +16,7 @@ Op4U giải quyết việc này bằng một pipeline AI 3 lớp: **phân tích 
 
 ## Tính năng chính
 
-- 🇻🇳 **Việt Nam là ưu tiên chính, thế giới là mở rộng** — kết quả mặc định luôn ưu tiên cơ hội trong nước hoặc suất dành riêng cho công dân Việt Nam; cơ hội quốc tế chỉ hiện khi người dùng chủ động bấm "🌍 Xem thêm cơ hội quốc tế".
+- 🇻🇳 **Việt Nam là ưu tiên chính, thế giới là mở rộng** — kết quả mặc định luôn ưu tiên cơ hội trong nước hoặc suất dành riêng cho công dân Việt Nam; cơ hội quốc tế chỉ hiện khi người dùng chủ động bấm "Xem thêm cơ hội quốc tế".
 - 🔍 **Search thật, không phải data giả lập** — mỗi agent chuyên đề dùng Google Search grounding của Gemini để tự tìm kiếm và trích dẫn nguồn.
 - 🛡️ **Citation Gate** — bất kỳ kết quả nào không có nguồn thật đi kèm sẽ tự động bị loại bỏ trước khi hiển thị, không bao giờ bịa thông tin.
 - 🗣️ **Ngôn ngữ có trách nhiệm** — không bao giờ khẳng định "bạn đủ điều kiện"; luôn dùng "có khả năng phù hợp, dựa trên [nguồn] — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ", được đảm bảo bằng template cố định trong code (không phó mặc cho AI).
@@ -77,8 +77,10 @@ Toàn bộ đặc tả kỹ thuật đầy đủ (spec, kiến trúc, data model
 ```
 Op4U/
 ├── app/
-│   ├── page.tsx                    # Màn hình nhập liệu
+│   ├── page.tsx                    # Landing page (giới thiệu sản phẩm, CTA vào /search)
+│   ├── search/page.tsx             # Màn hình nhập liệu + tìm kiếm thật
 │   ├── results/page.tsx            # Màn hình kết quả (Tầng 1 + nút mở rộng Tầng 2)
+│   ├── layout.tsx                  # Root layout — font, TopNav dùng chung mọi trang
 │   └── api/search/
 │       ├── route.ts                # POST — Tầng 1 (ưu tiên Việt Nam)
 │       └── expand/route.ts         # POST — Tầng 2 (mở rộng quốc tế)
@@ -89,11 +91,12 @@ Op4U/
 │   │   └── aggregator.ts           # Lớp 3 — Tổng hợp + Citation Gate
 │   ├── citation-gate.ts            # Lọc bỏ kết quả không nguồn thật
 │   ├── topic-groups.ts             # 6 nhóm chủ đề + prompt template VN/quốc tế
+│   ├── topic-label.ts              # Bỏ emoji khỏi label khi hiển thị UI (không icon)
 │   ├── gemini-client.ts            # Gemini SDK client dùng chung
 │   ├── session-storage.ts          # Cầu nối state client-side (không lưu trữ lâu dài)
 │   └── types.ts                    # Kiểu dữ liệu dùng chung
-├── components/                     # SearchForm, ClarifyQuestion, ResultGroup, ...
-├── tests/unit/                     # Test cho citation-gate, orchestrator, aggregator
+├── components/                     # TopNav, SearchForm, ClarifyQuestion, ResultGroup, ...
+├── tests/unit/                     # Test cho citation-gate, orchestrator, aggregator, topic-groups
 ├── specs/001-op4u/                 # Spec, plan, tasks, research (Spec-Driven Development)
 ├── metadata.json                   # Khai báo capability cho Google AI Studio
 └── .env.example
