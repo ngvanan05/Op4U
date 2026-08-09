@@ -44,4 +44,16 @@ Thumbs.db
 # Google AI Studio (Import from GitHub) hay để chạy app. Giữ lại trên máy để
 # tiếp tục dùng Claude Code / spec-kit, nhưng không đẩy lên GitHub.
 .claude/
-.specify/
+
+# .specify/ (spec-kit) giữ lại phần lớn — spec.md/plan.md/tasks.md ở
+# specs/001-op4u/ mới là tài liệu chính, còn các file dưới đây trong
+# .specify/ chỉ là cấu hình tích hợp Claude Code, không liên quan tới app.
+.specify/init-options.json
+.specify/integration.json
+.specify/integrations/claude.manifest.json
+.specify/workflows/speckit/workflow.yml
+
+# Tài liệu làm việc thô có nhắc Claude Code — đã được chuyển hóa vào
+# specs/001-op4u/ và vào code, không cần giữ trong repo công khai.
+op4u-content-toan-bo-giao-dien.md
+spec-ky-thuat-hoan-chinh-co-hoi-cua-toi.md

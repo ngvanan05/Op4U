@@ -59,7 +59,9 @@ export default function LandingPage() {
           </span>
 
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl md:text-display-mega">
-            Op4U — Cơ hội đang chờ bạn
+            Op4U - Opportunities for You
+            <br />
+            Cơ hội đang chờ bạn
           </h1>
 
           <p className="mt-base max-w-[560px] font-sans text-body-md text-body">
