@@ -24,8 +24,13 @@ export function getGeminiClient(): GoogleGenAI {
 /** Model dùng cho Lớp 1 (Điều phối) và Lớp 3 (Tổng hợp) — nhẹ, không cần search. */
 export const ROUTER_MODEL = "gemini-flash-lite-latest";
 
-/** Model dùng cho Lớp 2 (Chuyên đề) — cần reasoning tốt hơn để search + lọc nguồn. */
-export const SPECIALIST_MODEL = "gemini-2.5-flash";
+/**
+ * Model dùng cho Lớp 2 (Chuyên đề) — cần reasoning tốt hơn để search + lọc nguồn.
+ * Dùng alias "-latest" (không ghim version cụ thể như "gemini-2.5-flash") vì
+ * Google đã từng khai tử model ghim cứng cho tài khoản mới (404 "no longer
+ * available to new users") — alias tự trỏ sang model còn được hỗ trợ.
+ */
+export const SPECIALIST_MODEL = "gemini-flash-latest";
 
 /**
  * Trích JSON từ text trả về của Gemini, bỏ qua các wrapper markdown code block
