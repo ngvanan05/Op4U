@@ -16,7 +16,7 @@ export default function ResultsPage() {
   useEffect(() => {
     const stored = loadSearchState();
     if (!stored) {
-      router.replace("/");
+      router.replace("/search");
       return;
     }
     setState(stored);
@@ -55,7 +55,7 @@ export default function ResultsPage() {
   if (!state) return null;
 
   return (
-    <main className="min-h-screen bg-canvas px-lg py-section sm:px-xl">
+    <main className="min-h-screen bg-canvas px-lg pb-section pt-xxl sm:px-xl">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
         <header className="flex flex-col items-start gap-sm">
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl">Kết quả cho bạn</h1>
@@ -82,7 +82,7 @@ export default function ResultsPage() {
 
         {state.globalResult && (
           <div className="flex flex-col gap-xl border-t border-hairline pt-xl" data-tier="global">
-            <h2 className="font-display text-display-md text-ink">🌍 Cơ hội quốc tế</h2>
+            <h2 className="font-display text-display-md text-ink">Cơ hội quốc tế</h2>
             {state.globalResult.groups.map((group) => (
               <ResultGroup key={`global-${group.groupId}`} group={group} />
             ))}
@@ -91,7 +91,7 @@ export default function ResultsPage() {
 
         <button
           type="button"
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/search")}
           className="h-10 self-start rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong"
         >
           Tìm lại

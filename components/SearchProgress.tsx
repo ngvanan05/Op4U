@@ -1,5 +1,6 @@
 import GradientOrb from "./GradientOrb";
 import { TOPIC_GROUPS } from "../lib/topic-groups";
+import { stripEmoji } from "../lib/topic-label";
 import type { TopicGroupId } from "../lib/types";
 
 interface SearchProgressProps {
@@ -25,12 +26,12 @@ export default function SearchProgress({ selectedGroups }: SearchProgressProps) 
       </div>
 
       {labels.length === 0 ? (
-        <p className="font-sans text-body-md text-muted">🔍 Đang phân tích hoàn cảnh của bạn...</p>
+        <p className="font-sans text-body-md text-muted">Đang phân tích hoàn cảnh của bạn...</p>
       ) : (
         <div className="flex flex-col gap-xxs">
           {labels.map((label) => (
             <p key={label} className="font-sans text-body-sm text-muted">
-              🔍 Đang tìm {label.replace(/^[^\s]+\s/, "")}...
+              Đang tìm {stripEmoji(label)}...
             </p>
           ))}
         </div>

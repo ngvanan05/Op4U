@@ -17,7 +17,7 @@ export default function ExpandInternationalButton({
       disabled={loading || disabled}
       className="h-10 self-center rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
     >
-      {loading ? "Đang tìm cơ hội quốc tế..." : "🌍 Xem thêm cơ hội quốc tế"}
+      {loading ? "Đang tìm cơ hội quốc tế..." : "Xem thêm cơ hội quốc tế"}
     </button>
   );
 }

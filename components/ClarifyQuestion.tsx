@@ -13,7 +13,7 @@ export default function ClarifyQuestion({ question, onAnswer }: ClarifyQuestionP
       aria-label={question.text}
       className="flex flex-col gap-base rounded-xl border border-hairline bg-surface-card p-lg text-left shadow-soft"
     >
-      <p className="font-sans text-body-md text-body-strong">🤖 {question.text}</p>
+      <p className="font-sans text-body-md text-body-strong">{question.text}</p>
       <div className="flex flex-wrap gap-sm">
         {question.options.map((option) =>
           option === SKIP_CLARIFY_OPTION ? (

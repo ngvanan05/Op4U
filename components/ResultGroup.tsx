@@ -13,7 +13,7 @@ export default function ResultGroup({ group }: ResultGroupProps) {
         {group.searchQueries.length > 0 && (
           <details className="font-sans text-caption text-muted">
             <summary className="cursor-pointer select-none text-caption-uppercase text-muted hover:text-ink">
-              🔍 {group.searchQueries.length} câu search đã dùng
+              {group.searchQueries.length} câu search đã dùng
             </summary>
             <ul className="mt-xxs flex flex-wrap gap-xs">
               {group.searchQueries.map((query) => (

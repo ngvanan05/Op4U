@@ -11,7 +11,7 @@ export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
         <h3 className="font-sans text-title-md text-ink">{opportunity.title}</h3>
         {opportunity.deadline && (
           <span className="whitespace-nowrap rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
-            ⏰ {opportunity.deadline}
+            {opportunity.deadline}
           </span>
         )}
       </div>
@@ -20,7 +20,7 @@ export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
 
       {opportunity.requiredDocuments.length > 0 && (
         <p className="font-sans text-body-sm text-body">
-          <span className="text-body-strong">📄 Giấy tờ cần chuẩn bị:</span>{" "}
+          <span className="text-body-strong">Giấy tờ cần chuẩn bị:</span>{" "}
           {opportunity.requiredDocuments.join(", ")}
         </p>
       )}
