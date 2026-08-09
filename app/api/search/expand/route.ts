@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runSpecialist } from "../../../../lib/agents/specialist";
 import { aggregateResults } from "../../../../lib/agents/aggregator";
+import { describeGeminiError } from "../../../../lib/gemini-client";
 import { getTopicGroup, TOPIC_GROUP_IDS } from "../../../../lib/topic-groups";
 import { AGE_MAX, AGE_MIN, type SearchProfile, type Tier, type TopicGroupId } from "../../../../lib/types";
 
@@ -73,7 +74,6 @@ export async function POST(request: NextRequest) {
     const aggregated = aggregateResults(specialistResults, selectedGroups, tier);
     return NextResponse.json(aggregated);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Lỗi hệ thống không xác định.";
-    return NextResponse.json({ status: "error", message }, { status: 500 });
+    return NextResponse.json({ status: "error", message: describeGeminiError(err) }, { status: 500 });
   }
 }

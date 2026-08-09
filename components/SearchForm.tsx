@@ -47,7 +47,9 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
       className="flex flex-col gap-base rounded-xl border border-hairline bg-surface-card p-lg text-left shadow-soft"
     >
       <label className={labelClasses}>
-        Tuổi <span aria-hidden="true">*</span>
+        <span>
+          Tuổi <span aria-hidden="true">*</span>
+        </span>
         <input
           type="number"
           value={age}

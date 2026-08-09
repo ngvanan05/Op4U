@@ -1,3 +1,5 @@
+import LoadingDots from "./LoadingDots";
+
 interface ExpandInternationalButtonProps {
   onExpand: () => void;
   loading: boolean;
@@ -15,9 +17,16 @@ export default function ExpandInternationalButton({
       type="button"
       onClick={onExpand}
       disabled={loading || disabled}
-      className="h-10 self-center rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
+      className="flex h-10 items-center gap-xs self-center rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
     >
-      {loading ? "Đang tìm cơ hội quốc tế..." : "Xem thêm cơ hội quốc tế"}
+      {loading ? (
+        <>
+          Đang tìm cơ hội quốc tế
+          <LoadingDots dotClassName="h-1 w-1" />
+        </>
+      ) : (
+        "Xem thêm cơ hội quốc tế"
+      )}
     </button>
   );
 }

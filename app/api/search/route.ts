@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { runOrchestrator } from "../../../lib/agents/orchestrator";
 import { runSpecialist } from "../../../lib/agents/specialist";
 import { aggregateResults } from "../../../lib/agents/aggregator";
+import { describeGeminiError } from "../../../lib/gemini-client";
 import { AGE_MAX, AGE_MIN, type SearchProfile } from "../../../lib/types";
 
 interface SearchRequestBody {
@@ -66,7 +67,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(aggregated);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Lỗi hệ thống không xác định.";
-    return NextResponse.json({ status: "error", message }, { status: 500 });
+    return NextResponse.json({ status: "error", message: describeGeminiError(err) }, { status: 500 });
   }
 }

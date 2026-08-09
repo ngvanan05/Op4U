@@ -1,4 +1,5 @@
 import GradientOrb from "./GradientOrb";
+import LoadingDots from "./LoadingDots";
 import { TOPIC_GROUPS } from "../lib/topic-groups";
 import { stripEmoji } from "../lib/topic-label";
 import type { TopicGroupId } from "../lib/types";
@@ -42,11 +43,7 @@ export default function SearchProgress({ selectedGroups }: SearchProgressProps) 
           </div>
         )}
 
-        <div className="flex gap-xxs" aria-hidden="true">
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted [animation-delay:-0.32s]" />
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted [animation-delay:-0.16s]" />
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-muted" />
-        </div>
+        <LoadingDots />
       </div>
     </div>
   );

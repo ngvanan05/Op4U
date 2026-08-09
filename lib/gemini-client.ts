@@ -39,3 +39,24 @@ export function extractJson<T>(text: string): T | null {
     return null;
   }
 }
+
+/**
+ * Chuyển lỗi từ Gemini SDK (thường là JSON kỹ thuật rất dài, không nên cho
+ * người dùng cuối thấy) thành thông báo tiếng Việt ngắn gọn, dễ hiểu.
+ */
+export function describeGeminiError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+
+  if (/429|quota|resource_exhausted/i.test(raw)) {
+    return "Đã hết lượt tìm kiếm miễn phí cho hôm nay (giới hạn Gemini API free tier). Vui lòng thử lại sau, hoặc nâng cấp gói API tại Google AI Studio.";
+  }
+
+  // Thông báo tự viết trong code (vd thiếu GEMINI_API_KEY) thường ngắn và
+  // không phải JSON — cho hiển thị nguyên văn. Lỗi thô từ SDK (dài, thường
+  // bắt đầu bằng "{") thì thay bằng thông báo chung, tránh lộ chi tiết kỹ thuật.
+  if (raw.length < 150 && !raw.trim().startsWith("{")) {
+    return raw;
+  }
+
+  return "Không thể kết nối tới Gemini API lúc này. Vui lòng thử lại sau.";
+}

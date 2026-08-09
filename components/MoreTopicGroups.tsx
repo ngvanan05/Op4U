@@ -1,3 +1,4 @@
+import LoadingDots from "./LoadingDots";
 import { stripEmoji } from "../lib/topic-label";
 import type { TopicGroup, TopicGroupId } from "../lib/types";
 
@@ -26,9 +27,16 @@ export default function MoreTopicGroups({ groups, loadingGroups, onAdd }: MoreTo
               type="button"
               onClick={() => onAdd(group.id)}
               disabled={loading}
-              className="h-10 rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
+              className="flex h-10 items-center gap-xs rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
             >
-              {loading ? "Đang tìm..." : stripEmoji(group.label)}
+              {loading ? (
+                <>
+                  Đang tìm
+                  <LoadingDots dotClassName="h-1 w-1" />
+                </>
+              ) : (
+                stripEmoji(group.label)
+              )}
             </button>
           );
         })}

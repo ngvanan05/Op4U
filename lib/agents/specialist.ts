@@ -1,4 +1,4 @@
-import { extractJson, getGeminiClient, SPECIALIST_MODEL } from "../gemini-client";
+import { describeGeminiError, extractJson, getGeminiClient, SPECIALIST_MODEL } from "../gemini-client";
 import { getTopicGroup } from "../topic-groups";
 import type { OpportunitySource, RawOpportunity, SearchProfile, SpecialistResult, Tier, TopicGroupId } from "../types";
 
@@ -143,7 +143,7 @@ export async function runSpecialist(
       tier,
       rawOpportunities: [],
       searchQueriesUsed: [],
-      error: err instanceof Error ? err.message : "Lỗi không xác định khi tìm kiếm.",
+      error: describeGeminiError(err),
     };
   }
 }
