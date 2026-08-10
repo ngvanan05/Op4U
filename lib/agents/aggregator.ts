@@ -22,6 +22,7 @@ function toOpportunities(result: SpecialistResult): Opportunity[] {
     matchNote: buildMatchNote(raw.sources[0]?.title ?? "nguồn tìm được"),
     sources: raw.sources,
     deadline: raw.deadline,
+    deadlineDate: raw.deadlineDate,
     requiredDocuments: raw.requiredDocuments,
   }));
 }

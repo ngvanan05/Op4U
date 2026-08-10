@@ -123,4 +123,27 @@ describe("attachSources", () => {
     expect(result[0].sources).toEqual([]);
     expect(result[1].sources).toEqual([]);
   });
+
+  it("chấp nhận deadlineDate đúng format YYYY-MM-DD và là ngày lịch thật", () => {
+    const raw: RawSpecialistOpportunity[] = [
+      { id: "a", title: "Cơ hội A", description: "", deadlineDate: "2026-09-30" },
+    ];
+    const result = attachSources(raw, "{}", { groundingChunks: [], groundingSupports: [] });
+    expect(result[0].deadlineDate).toBe("2026-09-30");
+  });
+
+  it("loại bỏ deadlineDate sai format hoặc là ngày ảo (vd 30/2), không suy đoán/sửa lại", () => {
+    const cases = ["30/9/2026", "2026-13-01", "2026-02-30", "còn 12 ngày", ""];
+    for (const deadlineDate of cases) {
+      const raw: RawSpecialistOpportunity[] = [{ id: "a", title: "Cơ hội A", description: "", deadlineDate }];
+      const result = attachSources(raw, "{}", { groundingChunks: [], groundingSupports: [] });
+      expect(result[0].deadlineDate).toBeNull();
+    }
+  });
+
+  it("deadlineDate là null nếu Gemini không trả field này", () => {
+    const raw: RawSpecialistOpportunity[] = [{ id: "a", title: "Cơ hội A", description: "" }];
+    const result = attachSources(raw, "{}", { groundingChunks: [], groundingSupports: [] });
+    expect(result[0].deadlineDate).toBeNull();
+  });
 });

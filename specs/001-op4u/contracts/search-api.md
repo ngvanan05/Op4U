@@ -51,6 +51,7 @@ Ràng buộc: `options` MUST luôn chứa "Bỏ qua, tìm luôn" (FR-010). Clien
           "matchNote": "Đây là cơ hội có khả năng phù hợp, dựa trên thông báo tuyển sinh Bộ GD&ĐT — bạn nên tự kiểm tra chi tiết trước khi nộp hồ sơ.",
           "sources": [{ "title": "Bộ Giáo dục và Đào tạo", "url": "https://..." }],
           "deadline": "Hạn chót: 30/9/2026",
+          "deadlineDate": "2026-09-30",
           "requiredDocuments": ["CCCD", "Bảng điểm đại học", "Thư giới thiệu"]
         }
       ],
@@ -64,6 +65,7 @@ Ràng buộc:
 - Mọi `opportunity.sources` MUST có ít nhất 1 phần tử (đã qua citation gate).
 - Mọi `opportunity.matchNote` MUST KHÔNG chứa cụm "đủ điều kiện" (FR-009) — kiểm tra được bằng test.
 - `opportunity.deadline` là `string | null` — CHỈ điền nếu nguồn nêu rõ hạn nộp, không suy đoán. `opportunity.requiredDocuments` là mảng rỗng nếu nguồn không đề cập.
+- `opportunity.deadlineDate` là `string | null` (ISO `YYYY-MM-DD`) — CHỈ điền khi nguồn nêu ngày cụ thể (không phải mô tả tương đối); client dùng field này để hiện nút "Thêm vào Google Calendar" (`components/AddToCalendarButton.tsx`), ẩn nút nếu `null`.
 - `group.searchQueries` = câu search thật đã dùng cho nhóm đó, hiển thị cho người dùng để tăng minh bạch (không chỉ đếm số lượt).
 - Nếu một `groupId` không tìm được opportunity nào có nguồn thật, `opportunities: []` cho nhóm đó (không loại bỏ cả nhóm khỏi `groups`, để UI có thể hiển thị "chưa tìm thấy cho nhóm này" — Edge Cases trong spec).
 

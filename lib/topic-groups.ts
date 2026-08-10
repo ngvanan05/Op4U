@@ -82,6 +82,7 @@ QUY TẮC BẮT BUỘC:
 - Với mỗi cơ hội, giải thích ngắn gọn TẠI SAO nó phù hợp với hồ sơ người dùng (dùng cho trường "matchReason" — đây là ghi chú nội bộ, không phải câu hiển thị cuối cùng cho người dùng).
 - KHÔNG dùng ngôn ngữ khẳng định chắc chắn "đủ điều kiện" trong bất kỳ trường text nào.
 - "deadline": CHỈ điền nếu nguồn nêu RÕ hạn nộp/hạn chót cụ thể (ngày tháng hoặc "còn X ngày"). Nếu nguồn không đề cập hoặc không chắc chắn, để null — TUYỆT ĐỐI không tự đoán hay ước lượng ngày.
+- "deadlineDate": CHỈ điền nếu nguồn nêu ngày tháng NĂM CỤ THỂ, RÕ RÀNG (vd "30/9/2026") — viết dạng YYYY-MM-DD (vd "2026-09-30"). Nếu nguồn chỉ nói tương đối ("còn 12 ngày", "sắp hết hạn") hoặc không có năm cụ thể, để null — TUYỆT ĐỐI không tự tính toán hay suy đoán ngày tuyệt đối từ mô tả tương đối.
 - "requiredDocuments": CHỈ liệt kê giấy tờ/hồ sơ cần chuẩn bị nếu nguồn có đề cập rõ ràng. Nếu nguồn không nêu, để mảng rỗng [] — không suy đoán giấy tờ "thường cần".
 
 Trả về DUY NHẤT một JSON hợp lệ theo đúng format sau (không thêm text nào khác ngoài JSON):
@@ -93,6 +94,7 @@ Trả về DUY NHẤT một JSON hợp lệ theo đúng format sau (không thêm
       "description": "Mô tả ngắn gọn",
       "matchReason": "Lý do phù hợp với hồ sơ người dùng (ghi chú nội bộ)",
       "deadline": "Hạn chót tìm được, vd 'Hạn chót: 30/9/2026', hoặc null nếu nguồn không nêu",
+      "deadlineDate": "Ngày ISO YYYY-MM-DD nếu nguồn nêu ngày cụ thể, hoặc null",
       "requiredDocuments": ["Giấy tờ tìm được trong nguồn, để mảng rỗng [] nếu không có"]
     }
   ]

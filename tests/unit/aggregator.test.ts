@@ -15,6 +15,7 @@ function makeSpecialistResult(overrides: Partial<SpecialistResult> = {}): Specia
         description: "Mô tả A",
         sources: [{ title: "Bộ GD&ĐT", url: "https://example.com/a" }],
         deadline: null,
+        deadlineDate: null,
         requiredDocuments: [],
       },
     ],
@@ -34,6 +35,7 @@ describe("aggregateResults", () => {
           description: "Bạn ĐỦ ĐIỀU KIỆN nhận học bổng này 100%!!!",
           sources: [{ title: "Bộ GD&ĐT", url: "https://example.com/a" }],
           deadline: null,
+          deadlineDate: null,
           requiredDocuments: [],
         },
       ],
@@ -57,9 +59,18 @@ describe("aggregateResults", () => {
           description: "",
           sources: [{ title: "X", url: "https://x.com" }],
           deadline: null,
+          deadlineDate: null,
           requiredDocuments: [],
         },
-        { id: "no-source", title: "B", description: "", sources: [], deadline: null, requiredDocuments: [] },
+        {
+          id: "no-source",
+          title: "B",
+          description: "",
+          sources: [],
+          deadline: null,
+          deadlineDate: null,
+          requiredDocuments: [],
+        },
       ],
     });
 
@@ -78,6 +89,7 @@ describe("aggregateResults", () => {
           description: "",
           sources: [{ title: "X", url: "https://x.com" }],
           deadline: null,
+          deadlineDate: null,
           requiredDocuments: [],
         },
         {
@@ -89,6 +101,7 @@ describe("aggregateResults", () => {
             { title: "Y", url: "https://y.com" },
           ],
           deadline: null,
+          deadlineDate: null,
           requiredDocuments: [],
         },
       ],
@@ -115,7 +128,7 @@ describe("aggregateResults", () => {
     expect(result.status).toBe("ok");
   });
 
-  it("giữ nguyên deadline và requiredDocuments từ raw opportunity, không suy đoán khi null/rỗng", () => {
+  it("giữ nguyên deadline/deadlineDate/requiredDocuments từ raw opportunity, không suy đoán khi null/rỗng", () => {
     const specialistResult = makeSpecialistResult({
       rawOpportunities: [
         {
@@ -124,6 +137,7 @@ describe("aggregateResults", () => {
           description: "",
           sources: [{ title: "X", url: "https://x.com" }],
           deadline: "Hạn chót: 30/9/2026",
+          deadlineDate: "2026-09-30",
           requiredDocuments: ["CCCD", "Bảng điểm"],
         },
         {
@@ -132,6 +146,7 @@ describe("aggregateResults", () => {
           description: "",
           sources: [{ title: "X", url: "https://x.com" }],
           deadline: null,
+          deadlineDate: null,
           requiredDocuments: [],
         },
       ],
@@ -141,8 +156,10 @@ describe("aggregateResults", () => {
     const [withDeadline, withoutDeadline] = result.groups[0].opportunities;
 
     expect(withDeadline.deadline).toBe("Hạn chót: 30/9/2026");
+    expect(withDeadline.deadlineDate).toBe("2026-09-30");
     expect(withDeadline.requiredDocuments).toEqual(["CCCD", "Bảng điểm"]);
     expect(withoutDeadline.deadline).toBeNull();
+    expect(withoutDeadline.deadlineDate).toBeNull();
     expect(withoutDeadline.requiredDocuments).toEqual([]);
   });
 

@@ -1,3 +1,4 @@
+import AddToCalendarButton from "./AddToCalendarButton";
 import type { Opportunity } from "../lib/types";
 
 interface OpportunityCardProps {
@@ -26,6 +27,8 @@ export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
       )}
 
       <p className="font-sans text-caption text-muted">{opportunity.matchNote}</p>
+
+      <AddToCalendarButton opportunity={opportunity} />
 
       <ul className="mt-xxs flex flex-wrap gap-xs">
         {opportunity.sources.map((source) => (

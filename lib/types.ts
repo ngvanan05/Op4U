@@ -49,6 +49,12 @@ export interface Opportunity {
   sources: OpportunitySource[];
   /** Nguyên văn hạn nộp tìm được trong nguồn (vd "Hạn chót: 30/9/2026"). null nếu nguồn không đề cập — KHÔNG suy đoán. */
   deadline: string | null;
+  /**
+   * Ngày hạn nộp dạng ISO (YYYY-MM-DD), CHỈ điền khi nguồn nêu rõ ngày tháng
+   * cụ thể (không phải mô tả tương đối như "còn 12 ngày"). Dùng để build nút
+   * "Thêm vào Google Calendar" — null thì nút không hiện, không suy đoán ngày.
+   */
+  deadlineDate: string | null;
   /** Giấy tờ cần chuẩn bị, trích từ nguồn thật. Mảng rỗng nếu nguồn không đề cập. */
   requiredDocuments: string[];
 }
@@ -60,6 +66,7 @@ export interface RawOpportunity {
   description: string;
   sources: OpportunitySource[];
   deadline: string | null;
+  deadlineDate: string | null;
   requiredDocuments: string[];
 }
 

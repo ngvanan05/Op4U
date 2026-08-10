@@ -8,6 +8,7 @@ export interface RawSpecialistOpportunity {
   description?: string;
   matchReason?: string;
   deadline?: string | null;
+  deadlineDate?: string | null;
   requiredDocuments?: string[];
 }
 
@@ -28,6 +29,19 @@ export interface GroundingMetadata {
   groundingChunks?: GroundingChunk[];
   groundingSupports?: GroundingSupport[];
   webSearchQueries?: string[];
+}
+
+/**
+ * Kiểm tra deadlineDate đúng format YYYY-MM-DD VÀ là ngày lịch thật (không
+ * chấp nhận "2026-02-30"). Gemini đôi khi trả sai format dù đã dặn rõ —
+ * không parse liều, sai format/ngày ảo thì coi như null (không hiện nút
+ * Thêm vào Google Calendar) thay vì tạo link với ngày sai.
+ */
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 /** Chỉ chấp nhận http(s) — phòng thủ chiều sâu trước khi url được render thành href trong UI. */
@@ -138,11 +152,15 @@ export function attachSources(
     }
 
     const deadline = typeof opp.deadline === "string" && opp.deadline.trim() ? opp.deadline.trim() : null;
+    const deadlineDate =
+      typeof opp.deadlineDate === "string" && isValidIsoDate(opp.deadlineDate.trim())
+        ? opp.deadlineDate.trim()
+        : null;
     const requiredDocuments = Array.isArray(opp.requiredDocuments)
       ? opp.requiredDocuments.filter((doc): doc is string => typeof doc === "string" && doc.trim().length > 0)
       : [];
 
-    return { id, title, description, sources, deadline, requiredDocuments };
+    return { id, title, description, sources, deadline, deadlineDate, requiredDocuments };
   });
 }
 
