@@ -177,17 +177,24 @@ export default function ResultsPage() {
           </p>
         )}
 
-        <div className="flex flex-col gap-xl" data-tier="vn">
-          {vnGroups.map((group, index) => (
-            <ScrollReveal key={group.groupId} delay={Math.min(index, 5) * 70}>
-              {/*
-                Khi đã gộp lỗi lên đầu trang thì bỏ luôn error ở từng nhóm,
-                nếu không người dùng vẫn phải đọc lại đúng câu đó thêm N lần.
-              */}
-              <ResultGroup group={sharedError ? { ...group, error: undefined } : group} />
-            </ScrollReveal>
-          ))}
-        </div>
+        {/*
+          Khi mọi nhóm cùng lỗi, KHÔNG render danh sách nhóm nữa — chỉ còn
+          thông báo gộp ở trên.
+
+          Không được chỉ gỡ `error` rồi vẫn render: lúc đó ResultGroup rơi vào
+          nhánh danh sách rỗng và hiện "Op4U chưa tìm thấy nguồn đủ tin cậy
+          cho nhóm này" — câu đó SAI, vì Op4U chưa hề tìm (hết quota). Hiện
+          tên nhóm với một lời giải thích sai còn tệ hơn là không hiện gì.
+        */}
+        {!sharedError && (
+          <div className="flex flex-col gap-xl" data-tier="vn">
+            {vnGroups.map((group, index) => (
+              <ScrollReveal key={group.groupId} delay={Math.min(index, 5) * 70}>
+                <ResultGroup group={group} />
+              </ScrollReveal>
+            ))}
+          </div>
+        )}
 
         <MoreTopicGroups groups={notSearchedGroups} loadingGroups={addingGroups} onAdd={handleAddGroup} />
 
@@ -210,19 +217,20 @@ export default function ResultsPage() {
         {state.globalResult && (
           <div className="flex flex-col gap-xl border-t border-hairline pt-xl" data-tier="global">
             <h2 className="font-display text-display-md text-ink">Cơ hội quốc tế</h2>
-            {globalSharedError && (
+            {globalSharedError ? (
               <p
                 role="alert"
                 className="rounded-xl border border-hairline bg-canvas-soft px-lg py-base font-sans text-body-md text-body"
               >
                 {globalSharedError}
               </p>
+            ) : (
+              state.globalResult.groups.map((group, index) => (
+                <ScrollReveal key={`global-${group.groupId}`} delay={Math.min(index, 5) * 70}>
+                  <ResultGroup group={group} />
+                </ScrollReveal>
+              ))
             )}
-            {state.globalResult.groups.map((group, index) => (
-              <ScrollReveal key={`global-${group.groupId}`} delay={Math.min(index, 5) * 70}>
-                <ResultGroup group={globalSharedError ? { ...group, error: undefined } : group} />
-              </ScrollReveal>
-            ))}
           </div>
         )}
 
