@@ -21,14 +21,40 @@ export function getGeminiClient(): GoogleGenAI {
   return cachedClient;
 }
 
-/** Model dùng cho Lớp 1 (Điều phối) và Lớp 3 (Tổng hợp) — nhẹ, không cần search. */
+/*
+ * ĐỌC TRƯỚC KHI ĐỔI MODEL Ở DƯỚI.
+ *
+ * Model không thể chọn độc lập với API key. Search grounding — thứ khiến Op4U
+ * là Op4U — bị Google giới hạn theo CẢ model LẪN loại tài khoản:
+ *
+ *   Free tier, project cũ  → chỉ Gemini 2.x chạy được search (1.500 lượt/tháng)
+ *   Free tier, project mới → KHÔNG model nào chạy được, xem bên dưới
+ *   Đã bật billing         → Gemini 3.x chạy được (5.000 lượt/tháng miễn phí)
+ *
+ * Với project mới trên free tier, cả hai họ model đều bị chặn nhưng theo hai
+ * kiểu khác nhau, nên rất dễ tưởng là lỗi code:
+ *   - Gemini 2.x → 404 "no longer available to new users" (model bị khai tử)
+ *   - Gemini 3.x → 429 RESOURCE_EXHAUSTED khi bật search (hạn mức search = 0)
+ *
+ * Không có cách vòng nào ở tầng code. Đổi model chỉ đổi kiểu lỗi gặp phải.
+ *
+ * Bảng đối chiếu đầy đủ + cách chẩn đoán: README.md, mục "API key và model
+ * phải khớp nhau".
+ */
+
+/** Model dùng cho Lớp 1 (Điều phối) — nhẹ, KHÔNG bật search nên không dính giới hạn trên. */
 export const ROUTER_MODEL = "gemini-flash-lite-latest";
 
 /**
  * Model dùng cho Lớp 2 (Chuyên đề) — cần reasoning tốt hơn để search + lọc nguồn.
- * Dùng alias "-latest" (không ghim version cụ thể như "gemini-2.5-flash") vì
- * Google đã từng khai tử model ghim cứng cho tài khoản mới (404 "no longer
- * available to new users") — alias tự trỏ sang model còn được hỗ trợ.
+ * Đây là model DUY NHẤT bật Search grounding, nên cũng là chỗ duy nhất chịu
+ * ràng buộc key ↔ model nói trên.
+ *
+ * Giá trị hiện tại nhắm tới tài khoản ĐÃ BẬT BILLING. Nếu dùng key free tier
+ * từ project cũ, đổi thành "gemini-2.5-flash".
+ *
+ * Dùng alias "-latest" thay vì ghim version cứng vì Google đã từng khai tử
+ * model ghim cứng giữa chừng — alias tự trỏ sang bản còn được hỗ trợ.
  */
 export const SPECIALIST_MODEL = "gemini-flash-latest";
 

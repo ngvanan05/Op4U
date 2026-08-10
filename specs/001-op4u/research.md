@@ -2,11 +2,29 @@
 
 ## 1. Gemini API — Google Search grounding
 
-**Decision**: Dùng `@google/genai` SDK chính thức, gọi `generateContent` với `config.tools: [{ googleSearch: {} }]` cho các agent Lớp 2 (chuyên đề). Model: `gemini-2.5-flash` (hoặc bản mới hơn có sẵn khi build).
+**Decision**: Dùng `@google/genai` SDK chính thức, gọi `generateContent` với `config.tools: [{ googleSearch: {} }]` cho các agent Lớp 2 (chuyên đề). Model hiện tại: `gemini-flash-latest` (xem ràng buộc quan trọng bên dưới).
 
 **Rationale**: Đây là cách chính thức để Gemini tự quyết định câu truy vấn tìm kiếm và trả về `groundingMetadata` (gồm `groundingChunks` chứa nguồn/link, `groundingSupports` map đoạn văn bản → nguồn backing, `webSearchQueries` liệt kê câu đã search). Không cần tự viết chuỗi tìm kiếm hay tích hợp search engine riêng — đúng theo mục 5 tài liệu tham khảo.
 
 **Alternatives considered**: Tự gọi Google Custom Search API rồi feed kết quả vào prompt — bị loại vì phức tạp hơn, phải tự quản lý 2 API key, và mất khả năng Gemini tự quyết định nhiều lượt search trong 1 câu trả lời.
+
+### ⚠️ Ràng buộc phát hiện sau khi build (cập nhật 10/08/2026)
+
+Quyết định ban đầu ghi model là `gemini-2.5-flash`. Điều này **không còn đúng** — và quan trọng hơn, hoá ra **model không thể chọn độc lập với API key**:
+
+| Loại tài khoản | Model chạy được Search grounding | Hạn mức |
+|---|---|---|
+| Free tier, project cũ | Gemini 2.x | 1.500 lượt/tháng |
+| Free tier, project mới | **Không có** | — |
+| Đã bật billing | Gemini 3.x | 5.000 lượt/tháng miễn phí |
+
+Với project mới trên free tier, cả hai họ model đều bị chặn nhưng theo hai kiểu khác nhau, rất dễ chẩn đoán nhầm thành lỗi code:
+- **Gemini 2.x** → `404 "no longer available to new users"` (Google khai tử với tài khoản mới)
+- **Gemini 3.x** → `429 RESOURCE_EXHAUSTED` **chỉ khi bật search** (hạn mức Search grounding = 0). Cùng model đó gọi *không* bật search vẫn chạy bình thường — đây là dấu hiệu phân biệt rõ nhất.
+
+**Hệ quả với spec**: giả định ngầm của toàn bộ dự án — "Search grounding luôn khả dụng" — chỉ đúng khi tài khoản đã bật billing hoặc dùng project cũ. Không có giải pháp nào ở tầng code; đổi model chỉ đổi kiểu lỗi gặp phải.
+
+Bảng đối chiếu đầy đủ + cách chẩn đoán: `README.md`, mục "API key và model phải khớp nhau".
 
 ## 2. Kiến trúc 3 lớp — không dùng Google ADK
 

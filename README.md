@@ -168,6 +168,28 @@ Mở [http://localhost:3000](http://localhost:3000).
 | `npm start` | Chạy bản build production |
 | `npm test` | Chạy unit test (Vitest) |
 
+### ⚠️ API key và model phải khớp nhau
+
+Đây là chỗ dễ vấp nhất khi chạy Op4U. **Không phải key nào cũng chạy được với bất kỳ model nào** — Google giới hạn Search grounding (tính năng lõi của Op4U) theo cả model lẫn loại tài khoản:
+
+| Loại tài khoản | Model dùng được cho Search grounding | `SPECIALIST_MODEL` phải đặt là |
+|---|---|---|
+| Free tier, **project cũ** (tạo trước đợt Google chặn) | Gemini 2.x | `gemini-2.5-flash` |
+| Free tier, **project mới** | **Không có model nào** — xem giải thích bên dưới | *(không chạy được)* |
+| **Đã bật billing** | Gemini 3.x | `gemini-flash-latest` ← mặc định trong code |
+
+**Vì sao free tier + project mới không chạy được:** Gemini 2.x có 1.500 lượt Search grounding miễn phí/tháng nhưng đã bị Google khai tử với tài khoản mới (trả lỗi `404 — no longer available to new users`). Gemini 3.x thì vẫn gọi được, nhưng hạn mức Search grounding trên free tier bằng **0** (trả lỗi `429`). Nghĩa là mọi model đều bị chặn theo một trong hai kiểu — không có đường vòng nào ở tầng code.
+
+**Cách nhận biết bạn đang dính lỗi nào:**
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `404 NotFound` | Model Gemini 2.x, tài khoản mới | Đổi sang `gemini-flash-latest` **và** bật billing |
+| `429` kèm `RESOURCE_EXHAUSTED` khi bật search | Gemini 3.x trên free tier (hạn mức search = 0) | Bật billing |
+| `429` chỉ khi gọi nhiều lần | Chạm hạn mức lượt/ngày của model | Đợi reset (0h giờ Thái Bình Dương ≈ 14h giờ VN) |
+
+Cấu hình model nằm ở [`lib/gemini-client.ts`](./lib/gemini-client.ts). Xem hạn mức thật của chính tài khoản bạn tại [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit) — mục **Tools → Search grounding** mới là dòng quyết định, không phải dòng hạn mức model.
+
 ## API
 
 Contract đầy đủ tại [`specs/001-op4u/contracts/search-api.md`](./specs/001-op4u/contracts/search-api.md).
