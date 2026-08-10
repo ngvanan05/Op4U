@@ -7,7 +7,7 @@ interface OpportunityCardProps {
 
 export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
   return (
-    <article className="flex flex-col gap-sm rounded-xl border border-hairline bg-surface-card p-lg transition-shadow hover:shadow-soft">
+    <article className="flex flex-col gap-sm rounded-xl border border-hairline bg-surface-card p-lg transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-hairline-strong hover:shadow-soft-lifted">
       <div className="flex flex-wrap items-start justify-between gap-xs">
         <h3 className="font-sans text-title-md text-ink">{opportunity.title}</h3>
         {opportunity.deadline && (

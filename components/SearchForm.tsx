@@ -100,7 +100,7 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
       <button
         type="submit"
         disabled={disabled}
-        className="mt-xxs h-10 rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-colors hover:bg-primary-active disabled:opacity-60"
+        className="mt-xxs h-10 rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-all duration-200 hover:bg-primary-active active:scale-[0.98] disabled:opacity-60"
       >
         Tìm cơ hội
       </button>

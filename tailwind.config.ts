@@ -80,6 +80,13 @@ const config: Config = {
       },
       boxShadow: {
         soft: "0 4px 16px rgba(0, 0, 0, 0.04)",
+        /**
+         * Tầng bóng cho thẻ đang được hover (đã nâng lên 3px). Khi vật thể
+         * nâng cao hơn, bóng của nó bắt buộc phải lớn và mờ hơn — giữ nguyên
+         * bóng cũ trong lúc nâng sẽ trông sai vật lý. Vẫn cực kỳ tiết chế
+         * (6% vs 4%), không phá vỡ tinh thần "hairline + soft drop".
+         */
+        "soft-lifted": "0 8px 24px rgba(0, 0, 0, 0.06)",
       },
     },
   },

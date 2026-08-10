@@ -76,8 +76,8 @@ export default function SearchPage() {
   return (
     <main className="min-h-screen bg-canvas">
       <section className="relative isolate overflow-hidden px-lg pb-section pt-xxl sm:px-xl">
-        <GradientOrb tone="mint" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
-        <GradientOrb tone="lavender" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
+        <GradientOrb tone="mint" drift="a" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
+        <GradientOrb tone="lavender" drift="b" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
 
         <div className="relative mx-auto flex max-w-[720px] flex-col items-center text-center">
           <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">

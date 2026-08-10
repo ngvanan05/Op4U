@@ -17,7 +17,7 @@ export default function ExpandInternationalButton({
       type="button"
       onClick={onExpand}
       disabled={loading || disabled}
-      className="flex h-10 items-center gap-xs self-center rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
+      className="flex h-10 items-center gap-xs self-center rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-all duration-200 hover:bg-surface-strong active:scale-[0.98] disabled:opacity-60"
     >
       {loading ? (
         <>

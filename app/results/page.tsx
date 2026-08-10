@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import ExpandInternationalButton from "../../components/ExpandInternationalButton";
 import MoreTopicGroups from "../../components/MoreTopicGroups";
 import ResultGroup from "../../components/ResultGroup";
+import ScrollReveal from "../../components/ScrollReveal";
 import { loadSearchState, saveSearchState, type StoredSearchState } from "../../lib/session-storage";
 import { TOPIC_GROUPS } from "../../lib/topic-groups";
 import type { AggregatedResult, TopicGroupId } from "../../lib/types";
@@ -121,8 +122,10 @@ export default function ResultsPage() {
         </header>
 
         <div className="flex flex-col gap-xl" data-tier="vn">
-          {state.vnResult.groups.map((group) => (
-            <ResultGroup key={group.groupId} group={group} />
+          {state.vnResult.groups.map((group, index) => (
+            <ScrollReveal key={group.groupId} delay={Math.min(index, 5) * 70}>
+              <ResultGroup group={group} />
+            </ScrollReveal>
           ))}
         </div>
 
@@ -147,8 +150,10 @@ export default function ResultsPage() {
         {state.globalResult && (
           <div className="flex flex-col gap-xl border-t border-hairline pt-xl" data-tier="global">
             <h2 className="font-display text-display-md text-ink">Cơ hội quốc tế</h2>
-            {state.globalResult.groups.map((group) => (
-              <ResultGroup key={`global-${group.groupId}`} group={group} />
+            {state.globalResult.groups.map((group, index) => (
+              <ScrollReveal key={`global-${group.groupId}`} delay={Math.min(index, 5) * 70}>
+                <ResultGroup group={group} />
+              </ScrollReveal>
             ))}
           </div>
         )}
@@ -156,7 +161,7 @@ export default function ResultsPage() {
         <button
           type="button"
           onClick={() => router.push("/search")}
-          className="h-10 self-start rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong"
+          className="h-10 self-start rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-all duration-200 hover:bg-surface-strong active:scale-[0.98]"
         >
           Tìm lại
         </button>

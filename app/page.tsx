@@ -1,7 +1,21 @@
 import Link from "next/link";
 import GradientOrb from "../components/GradientOrb";
+import ScrollReveal from "../components/ScrollReveal";
 import { TOPIC_GROUPS } from "../lib/topic-groups";
 import { stripEmoji } from "../lib/topic-label";
+
+/**
+ * Độ trễ hiện so le cho thẻ trong grid. Chặn trần ở index 5 — trang có thể
+ * có nhiều thẻ, không chặn thì thẻ cuối phải đợi vài giây mới hiện, người
+ * dùng tưởng trang lỗi.
+ */
+function staggerDelay(index: number): number {
+  return Math.min(index, 5) * 70;
+}
+
+/** Hover 3 tín hiệu đồng thời: nâng nhẹ + viền đậm lên + bóng nở ra. */
+const CARD_HOVER =
+  "transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-hairline-strong hover:shadow-soft-lifted";
 
 const HOW_IT_WORKS = [
   {
@@ -50,8 +64,8 @@ export default function LandingPage() {
     <main className="bg-canvas">
       {/* Hero */}
       <section className="relative isolate overflow-hidden px-lg pb-section pt-section sm:px-xl scroll-smooth">
-        <GradientOrb tone="mint" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
-        <GradientOrb tone="lavender" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
+        <GradientOrb tone="mint" drift="a" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
+        <GradientOrb tone="lavender" drift="b" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
 
         <div className="animate-fade-up relative mx-auto flex max-w-[760px] flex-col items-center text-center">
           <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
@@ -73,13 +87,13 @@ export default function LandingPage() {
           <div className="mt-xl flex flex-wrap items-center justify-center gap-sm">
             <Link
               href="/search"
-              className="flex h-10 items-center rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-colors hover:bg-primary-active"
+              className="flex h-10 items-center rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-all duration-200 hover:bg-primary-active active:scale-[0.98]"
             >
               Tìm cơ hội ngay
             </Link>
             <a
               href="#how-it-works"
-              className="flex h-10 items-center rounded-pill border border-hairline-strong px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong"
+              className="flex h-10 items-center rounded-pill border border-hairline-strong px-lg font-sans text-button text-ink transition-all duration-200 hover:bg-surface-strong active:scale-[0.98]"
             >
               Xem cách hoạt động
             </a>
@@ -89,7 +103,7 @@ export default function LandingPage() {
 
       {/* Vấn đề */}
       <section className="bg-canvas-soft px-lg py-section sm:px-xl">
-        <div className="mx-auto max-w-[760px] text-center">
+        <ScrollReveal className="mx-auto max-w-[760px] text-center">
           <p className="font-display text-display-sm text-ink sm:text-display-md">
             Cơ hội thì nhiều. Nhưng "cơ hội nào dành cho tôi?" thì không ai trả lời.
           </p>
@@ -97,20 +111,24 @@ export default function LandingPage() {
             Bạn không thiếu thông tin — bạn thiếu một câu trả lời rõ ràng cho chính hoàn cảnh của mình: mình có
             phù hợp không, và vì sao.
           </p>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Cách hoạt động */}
       <section id="how-it-works" className="scroll-mt-16 px-lg py-section sm:px-xl">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
-          <h2 className="text-center font-display text-display-md text-ink">Cách hoạt động</h2>
+          <ScrollReveal>
+            <h2 className="text-center font-display text-display-md text-ink">Cách hoạt động</h2>
+          </ScrollReveal>
           <div className="grid grid-cols-1 gap-base sm:grid-cols-3">
-            {HOW_IT_WORKS.map((item) => (
-              <div key={item.step} className="rounded-xl border border-hairline bg-surface-card p-lg">
-                <span className="font-sans text-caption-uppercase text-muted">{item.step}</span>
-                <h3 className="mt-sm font-sans text-title-md text-ink">{item.title}</h3>
-                <p className="mt-xs font-sans text-body-md text-body">{item.body}</p>
-              </div>
+            {HOW_IT_WORKS.map((item, index) => (
+              <ScrollReveal key={item.step} delay={staggerDelay(index)}>
+                <div className={`h-full rounded-xl border border-hairline bg-surface-card p-lg ${CARD_HOVER}`}>
+                  <span className="font-sans text-caption-uppercase text-muted">{item.step}</span>
+                  <h3 className="mt-sm font-sans text-title-md text-ink">{item.title}</h3>
+                  <p className="mt-xs font-sans text-body-md text-body">{item.body}</p>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -119,13 +137,17 @@ export default function LandingPage() {
       {/* 6 nhóm chủ đề */}
       <section className="bg-canvas-soft px-lg py-section sm:px-xl">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
-          <h2 className="text-center font-display text-display-md text-ink">6 nhóm cơ hội Op4U tìm giúp bạn</h2>
+          <ScrollReveal>
+            <h2 className="text-center font-display text-display-md text-ink">6 nhóm cơ hội Op4U tìm giúp bạn</h2>
+          </ScrollReveal>
           <div className="grid grid-cols-1 gap-base sm:grid-cols-2 lg:grid-cols-3">
-            {TOPIC_GROUPS.map((group) => (
-              <div key={group.id} className="rounded-xl border border-hairline bg-surface-card p-lg">
-                <h3 className="font-sans text-title-md text-ink">{stripEmoji(group.label)}</h3>
-                <p className="mt-xs font-sans text-body-md text-body">{TOPIC_DESCRIPTIONS[group.id]}</p>
-              </div>
+            {TOPIC_GROUPS.map((group, index) => (
+              <ScrollReveal key={group.id} delay={staggerDelay(index)}>
+                <div className={`h-full rounded-xl border border-hairline bg-surface-card p-lg ${CARD_HOVER}`}>
+                  <h3 className="font-sans text-title-md text-ink">{stripEmoji(group.label)}</h3>
+                  <p className="mt-xs font-sans text-body-md text-body">{TOPIC_DESCRIPTIONS[group.id]}</p>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -134,13 +156,17 @@ export default function LandingPage() {
       {/* Vì sao tin tưởng */}
       <section className="px-lg py-section sm:px-xl">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
-          <h2 className="text-center font-display text-display-md text-ink">Vì sao tin tưởng Op4U</h2>
+          <ScrollReveal>
+            <h2 className="text-center font-display text-display-md text-ink">Vì sao tin tưởng Op4U</h2>
+          </ScrollReveal>
           <div className="grid grid-cols-1 gap-base sm:grid-cols-3">
-            {TRUST_PRINCIPLES.map((item) => (
-              <div key={item.title} className="flex flex-col gap-xs">
-                <h3 className="font-sans text-title-md text-ink">{item.title}</h3>
-                <p className="font-sans text-body-md text-body">{item.body}</p>
-              </div>
+            {TRUST_PRINCIPLES.map((item, index) => (
+              <ScrollReveal key={item.title} delay={staggerDelay(index)}>
+                <div className="flex flex-col gap-xs">
+                  <h3 className="font-sans text-title-md text-ink">{item.title}</h3>
+                  <p className="font-sans text-body-md text-body">{item.body}</p>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -148,13 +174,15 @@ export default function LandingPage() {
 
       {/* CTA band */}
       <section className="px-lg py-section text-center sm:px-xl">
-        <h2 className="font-display text-display-lg text-ink">Sẵn sàng tìm cơ hội của bạn?</h2>
-        <Link
-          href="/search"
-          className="mt-base inline-flex h-10 items-center rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-colors hover:bg-primary-active"
-        >
-          Tìm cơ hội ngay
-        </Link>
+        <ScrollReveal>
+          <h2 className="font-display text-display-lg text-ink">Sẵn sàng tìm cơ hội của bạn?</h2>
+          <Link
+            href="/search"
+            className="mt-base inline-flex h-10 items-center rounded-pill bg-primary px-lg font-sans text-button text-on-primary transition-all duration-200 hover:bg-primary-active active:scale-[0.98]"
+          >
+            Tìm cơ hội ngay
+          </Link>
+        </ScrollReveal>
       </section>
 
       {/* Footer */}

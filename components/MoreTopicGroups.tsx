@@ -27,7 +27,7 @@ export default function MoreTopicGroups({ groups, loadingGroups, onAdd }: MoreTo
               type="button"
               onClick={() => onAdd(group.id)}
               disabled={loading}
-              className="flex h-10 items-center gap-xs rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-colors hover:bg-surface-strong disabled:opacity-60"
+              className="flex h-10 items-center gap-xs rounded-pill border border-hairline-strong bg-transparent px-lg font-sans text-button text-ink transition-all duration-200 hover:bg-surface-strong active:scale-[0.98] disabled:opacity-60"
             >
               {loading ? (
                 <>
