@@ -51,7 +51,22 @@ export default function ScrollReveal({ children, delay = 0, className = "" }: Sc
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+
+    /*
+     * Lưới an toàn: hiện nội dung sau 2s bất kể observer có kích hoạt hay
+     * không.
+     *
+     * Nguyên tắc: hiệu ứng đẹp là thứ CÓ THÌ TỐT, còn nội dung hiện ra là
+     * thứ BẮT BUỘC. Không được để bất kỳ tình huống bất thường nào (extension
+     * trình duyệt can thiệp, tab chạy nền bị tiết chế, công cụ chụp màn hình,
+     * lỗi hydration) khiến chữ ẩn vĩnh viễn. Thà mất hiệu ứng còn hơn mất chữ.
+     */
+    const failsafe = window.setTimeout(() => setVisible(true), 2000);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(failsafe);
+    };
   }, []);
 
   return (
