@@ -86,10 +86,6 @@ export default function LandingPage() {
         />
 
         <div className="animate-fade-up relative mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
-            ƯU TIÊN CƠ HỘI TẠI VIỆT NAM
-          </span>
-
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl md:text-display-mega">
             Op4U - Opportunities for You
             <span className="mt-xs block text-display-sm italic text-muted sm:text-display-md">

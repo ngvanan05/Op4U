@@ -92,10 +92,6 @@ export default function SearchPage() {
         />
 
         <div className="relative mx-auto flex max-w-[720px] flex-col items-center text-center">
-          <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
-            ƯU TIÊN CƠ HỘI TẠI VIỆT NAM
-          </span>
-
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl">
             Kể cho Op4U nghe về bạn
           </h1>
