@@ -3,12 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ExpandInternationalButton from "../../components/ExpandInternationalButton";
+import GradientOrb from "../../components/GradientOrb";
 import MoreTopicGroups from "../../components/MoreTopicGroups";
 import ResultGroup from "../../components/ResultGroup";
 import ScrollReveal from "../../components/ScrollReveal";
 import { loadSearchState, saveSearchState, type StoredSearchState } from "../../lib/session-storage";
 import { TOPIC_GROUPS } from "../../lib/topic-groups";
 import type { AggregatedResult, TopicGroupId } from "../../lib/types";
+
+/**
+ * Trả về thông báo lỗi chung nếu MỌI nhóm đều lỗi (điển hình: hết quota
+ * Gemini trong ngày), ngược lại trả null.
+ *
+ * Khi mọi nhóm cùng hỏng vì một nguyên nhân, lặp lại đúng một câu ở từng
+ * nhóm vừa thừa vừa gây hoang mang — người dùng phải đọc cùng một thứ N lần.
+ * Trường hợp chỉ vài nhóm hỏng thì vẫn phải báo tại chỗ, vì lúc đó việc biết
+ * CHÍNH XÁC nhóm nào hỏng mới là thông tin có ích.
+ */
+function findSharedError(groups: { error?: string }[]): string | null {
+  if (groups.length === 0) return null;
+  return groups.every((g) => Boolean(g.error)) ? groups[0].error ?? null : null;
+}
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -106,25 +121,70 @@ export default function ResultsPage() {
 
   const notSearchedGroups = TOPIC_GROUPS.filter((g) => !state.selectedGroups.includes(g.id));
 
+  const vnGroups = state.vnResult.groups;
+  const sharedError = findSharedError(vnGroups);
+  const globalSharedError = findSharedError(state.globalResult?.groups ?? []);
+  const hasAnyOpportunity = vnGroups.some((g) => g.opportunities.length > 0);
+
   return (
-    <main className="min-h-screen bg-canvas px-lg pb-section pt-xxl sm:px-xl">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
+    <main className="relative isolate min-h-screen overflow-hidden bg-canvas px-lg pb-section pt-xxl sm:px-xl">
+      {/*
+        Orb nhạt hơn hẳn landing (opacity 30 thay vì 50-80): đây là trang để
+        ĐỌC hàng chục thẻ kết quả, màu chỉ nên đủ để không lạc lõng với các
+        trang khác, không được cạnh tranh sự chú ý với nội dung.
+      */}
+      <GradientOrb
+        tone="mint"
+        drift="a"
+        opacityClassName="opacity-30"
+        className="left-[-12%] top-[-8%] h-[420px] w-[420px]"
+      />
+      <GradientOrb
+        tone="lavender"
+        drift="c"
+        opacityClassName="opacity-30"
+        className="bottom-[-5%] right-[-12%] h-[460px] w-[460px]"
+      />
+
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-xl">
         <header className="flex flex-col items-start gap-sm">
           <h1 className="font-display text-display-lg text-ink sm:text-display-xl">
             Cơ hội Op4U tìm được cho bạn
           </h1>
-          <span className="rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
-            Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt tìm kiếm thật để có kết quả này
-          </span>
-          <p className="font-sans text-body-sm text-muted">
-            Mọi cơ hội bên dưới đều dẫn nguồn thật — hãy tự kiểm tra chi tiết trước khi nộp hồ sơ.
-          </p>
+          {/*
+            Badge minh bạch chỉ có ý nghĩa khi thật sự đã search. Hiện "Đã
+            dùng 0 lượt tìm kiếm thật" là khoe một con số rỗng — phản tác dụng
+            đúng ở chỗ đáng ra phải tạo niềm tin.
+          */}
+          {state.vnResult.totalSearchQueriesUsed > 0 && (
+            <span className="rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
+              Đã dùng {state.vnResult.totalSearchQueriesUsed} lượt tìm kiếm thật để có kết quả này
+            </span>
+          )}
+          {hasAnyOpportunity && (
+            <p className="font-sans text-body-sm text-muted">
+              Mọi cơ hội bên dưới đều dẫn nguồn thật — hãy tự kiểm tra chi tiết trước khi nộp hồ sơ.
+            </p>
+          )}
         </header>
 
+        {sharedError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-hairline bg-canvas-soft px-lg py-base font-sans text-body-md text-body"
+          >
+            {sharedError}
+          </p>
+        )}
+
         <div className="flex flex-col gap-xl" data-tier="vn">
-          {state.vnResult.groups.map((group, index) => (
+          {vnGroups.map((group, index) => (
             <ScrollReveal key={group.groupId} delay={Math.min(index, 5) * 70}>
-              <ResultGroup group={group} />
+              {/*
+                Khi đã gộp lỗi lên đầu trang thì bỏ luôn error ở từng nhóm,
+                nếu không người dùng vẫn phải đọc lại đúng câu đó thêm N lần.
+              */}
+              <ResultGroup group={sharedError ? { ...group, error: undefined } : group} />
             </ScrollReveal>
           ))}
         </div>
@@ -150,9 +210,17 @@ export default function ResultsPage() {
         {state.globalResult && (
           <div className="flex flex-col gap-xl border-t border-hairline pt-xl" data-tier="global">
             <h2 className="font-display text-display-md text-ink">Cơ hội quốc tế</h2>
+            {globalSharedError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-hairline bg-canvas-soft px-lg py-base font-sans text-body-md text-body"
+              >
+                {globalSharedError}
+              </p>
+            )}
             {state.globalResult.groups.map((group, index) => (
               <ScrollReveal key={`global-${group.groupId}`} delay={Math.min(index, 5) * 70}>
-                <ResultGroup group={group} />
+                <ResultGroup group={globalSharedError ? { ...group, error: undefined } : group} />
               </ScrollReveal>
             ))}
           </div>

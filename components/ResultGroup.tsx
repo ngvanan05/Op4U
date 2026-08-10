@@ -30,8 +30,14 @@ export default function ResultGroup({ group }: ResultGroupProps) {
       </div>
 
       {group.error ? (
+        // Chỉ hiện nguyên văn lỗi, KHÔNG bọc thêm câu dẫn.
+        // Trước đây câu này là "Op4U gặp trục trặc khi tìm nhóm này ({error}).
+        // Các nhóm khác vẫn hiển thị bình thường." — vừa lặp chữ "Op4U" hai
+        // lần, vừa lồng câu trong ngoặc, và vế cuối SAI SỰ THẬT khi mọi nhóm
+        // cùng lỗi. Trường hợp đó giờ được gộp thành một thông báo ở đầu
+        // trang (app/results/page.tsx), nên ở đây chỉ cần nói ngắn gọn.
         <p className="rounded-lg border border-hairline bg-canvas-soft px-base py-sm font-sans text-body-sm text-muted">
-          Op4U gặp trục trặc khi tìm nhóm này ({group.error}). Các nhóm khác vẫn hiển thị bình thường.
+          {group.error}
         </p>
       ) : group.opportunities.length === 0 ? (
         <p className="rounded-lg border border-hairline bg-canvas-soft px-base py-sm font-sans text-body-sm text-muted">
