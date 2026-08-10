@@ -219,7 +219,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-hairline px-lg py-lg text-center sm:px-xl">
         <p className="font-sans text-body-sm text-body">
-          Op4U · Opportunities for You — Dự án AI Riser Vietnam 2026
+          Op4U · Opportunities for You
         </p>
       </footer>
     </main>
