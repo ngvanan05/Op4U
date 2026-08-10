@@ -64,8 +64,26 @@ export default function LandingPage() {
     <main className="bg-canvas">
       {/* Hero */}
       <section className="relative isolate overflow-hidden px-lg pb-section pt-section sm:px-xl scroll-smooth">
-        <GradientOrb tone="mint" drift="a" className="left-[-10%] top-[-15%] h-[420px] w-[420px]" />
-        <GradientOrb tone="lavender" drift="b" className="right-[-15%] top-[10%] h-[360px] w-[360px]" />
+        {/*
+          Orb hero là điểm nhấn màu chính của cả trang nên đậm hơn hẳn orb
+          thân trang: blur nhẹ hơn (40px thay vì 64px) để màu đặc lại, và
+          kéo vào trong khung — bản trước đặt -10%/-15% khiến lõi đậm nhất
+          của orb nằm ngoài màn hình, người dùng chỉ thấy phần đuôi đã tan.
+        */}
+        <GradientOrb
+          tone="mint"
+          drift="a"
+          blurClassName="blur-2xl"
+          opacityClassName="opacity-80"
+          className="left-[-5%] top-[-12%] h-[520px] w-[520px]"
+        />
+        <GradientOrb
+          tone="lavender"
+          drift="b"
+          blurClassName="blur-2xl"
+          opacityClassName="opacity-70"
+          className="right-[-8%] top-[6%] h-[460px] w-[460px]"
+        />
 
         <div className="animate-fade-up relative mx-auto flex max-w-[760px] flex-col items-center text-center">
           <span className="mb-base rounded-pill bg-surface-strong px-sm py-xxs font-sans text-caption-uppercase text-ink">
@@ -115,8 +133,16 @@ export default function LandingPage() {
       </section>
 
       {/* Cách hoạt động */}
-      <section id="how-it-works" className="scroll-mt-16 px-lg py-section sm:px-xl">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
+      <section
+        id="how-it-works"
+        className="relative isolate scroll-mt-16 overflow-hidden px-lg py-section sm:px-xl"
+      >
+        <GradientOrb
+          tone="peach"
+          drift="c"
+          className="right-[-12%] top-[10%] h-[440px] w-[440px]"
+        />
+        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-xl">
           <ScrollReveal>
             <h2 className="text-center font-display text-display-md text-ink">Cách hoạt động</h2>
           </ScrollReveal>
@@ -135,8 +161,9 @@ export default function LandingPage() {
       </section>
 
       {/* 6 nhóm chủ đề */}
-      <section className="bg-canvas-soft px-lg py-section sm:px-xl">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
+      <section className="relative isolate overflow-hidden bg-canvas-soft px-lg py-section sm:px-xl">
+        <GradientOrb tone="sky" drift="a" className="left-[-14%] top-[18%] h-[480px] w-[480px]" />
+        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-xl">
           <ScrollReveal>
             <h2 className="text-center font-display text-display-md text-ink">6 nhóm cơ hội Op4U tìm giúp bạn</h2>
           </ScrollReveal>
@@ -154,8 +181,9 @@ export default function LandingPage() {
       </section>
 
       {/* Vì sao tin tưởng */}
-      <section className="px-lg py-section sm:px-xl">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-xl">
+      <section className="relative isolate overflow-hidden px-lg py-section sm:px-xl">
+        <GradientOrb tone="lavender" drift="b" className="right-[-10%] top-[5%] h-[420px] w-[420px]" />
+        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-xl">
           <ScrollReveal>
             <h2 className="text-center font-display text-display-md text-ink">Vì sao tin tưởng Op4U</h2>
           </ScrollReveal>
@@ -173,8 +201,15 @@ export default function LandingPage() {
       </section>
 
       {/* CTA band */}
-      <section className="px-lg py-section text-center sm:px-xl">
-        <ScrollReveal>
+      <section className="relative isolate overflow-hidden px-lg py-section text-center sm:px-xl">
+        {/*
+          Căn giữa bằng `inset-0 m-auto`, KHÔNG dùng -translate-x-1/2: animation
+          drift ghi đè toàn bộ thuộc tính `transform`, nên mọi orb có drift đều
+          không được dùng transform để định vị — nếu dùng, orb sẽ nhảy lệch chỗ
+          ngay khi animation bắt đầu chạy.
+        */}
+        <GradientOrb tone="rose" drift="c" className="inset-0 m-auto h-[420px] w-[420px]" />
+        <ScrollReveal className="relative">
           <h2 className="font-display text-display-lg text-ink">Sẵn sàng tìm cơ hội của bạn?</h2>
           <Link
             href="/search"

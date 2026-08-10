@@ -26,7 +26,8 @@ export default function SearchProgress({ selectedGroups }: SearchProgressProps) 
         <GradientOrb
           tone={ORB_TONES[selectedGroups.length % ORB_TONES.length]}
           blurClassName="blur-md"
-          className="inset-0 h-20 w-20 animate-breathe opacity-90"
+          opacityClassName="opacity-90"
+          className="inset-0 h-20 w-20 animate-breathe"
         />
       </div>
 

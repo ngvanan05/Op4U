@@ -18,6 +18,11 @@ interface GradientOrbProps {
   /** Mặc định rất mờ (khí quyển nền hero). Truyền blur nhẹ hơn khi cần orb rõ nét hơn, vd làm chỉ báo loading. */
   blurClassName?: string;
   /**
+   * Độ đậm. Mặc định `opacity-50` cho orb nền thân trang (chỉ cần cảm thấy,
+   * không cần nhìn thấy). Hero truyền đậm hơn vì đó là điểm nhấn chính.
+   */
+  opacityClassName?: string;
+  /**
    * Quỹ đạo trôi chậm (22-34s/vòng) cho orb làm khí quyển nền. Mỗi biến thể
    * có chu kỳ khác nhau để nhiều orb trên cùng trang không bao giờ đồng bộ.
    * Mặc định `false` — orb dùng làm chỉ báo trạng thái (vd SearchProgress)
@@ -34,6 +39,7 @@ export default function GradientOrb({
   tone = "mint",
   className = "",
   blurClassName = "blur-3xl",
+  opacityClassName = "opacity-50",
   drift = false,
 }: GradientOrbProps) {
   const color = ORB_COLOR[tone];
@@ -41,9 +47,12 @@ export default function GradientOrb({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute rounded-full opacity-60 ${blurClassName} ${driftClass} ${className}`}
+      className={`pointer-events-none absolute rounded-full ${opacityClassName} ${blurClassName} ${driftClass} ${className}`}
       style={{
-        background: `radial-gradient(circle, ${color} 0%, transparent 70%)`,
+        // Tắt màu ở 78% thay vì 70%: vùng có màu rộng hơn, orb đỡ bị "tan"
+        // trước khi kịp thấy. Vẫn còn 22% ngoài cùng trong suốt hoàn toàn nên
+        // không bao giờ lộ viền tròn cứng.
+        background: `radial-gradient(circle, ${color} 0%, transparent 78%)`,
       }}
     />
   );

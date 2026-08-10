@@ -6,6 +6,27 @@ body {
   @apply bg-canvas text-ink font-sans;
 }
 
+/*
+ * Lớp hạt nhiễu phủ toàn trang — làm gradient trông "có chất liệu" như giấy
+ * in thay vì phẳng lì kiểu digital, đúng tinh thần tạp chí editorial của
+ * design system.
+ *
+ * Dùng feTurbulence trong SVG data-URI: không cần file ảnh, không tốn request
+ * mạng. Cố ý đặt kích thước SVG bằng pixel (200x200) thay vì 100% — ký tự '%'
+ * trong data-URI của CSS bị hiểu nhầm thành escape sequence.
+ *
+ * Độ mờ 3.5%: đủ để cảm nhận chất liệu, không đủ để ảnh hưởng khả năng đọc.
+ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
