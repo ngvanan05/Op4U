@@ -59,6 +59,28 @@ describe("describeGeminiError", () => {
     }
   });
 
+  it("KHÔNG bảo người dùng 'quay lại sau' khi hết credit Prepay (429 nhưng chờ vô ích)", () => {
+    // Lỗi này mang mã 429 giống hệt lỗi vượt hạn mức, nhưng bản chất ngược
+    // nhau: vượt hạn mức thì chờ là hết, hết tiền thì chờ mãi cũng không hết.
+    const message = describeGeminiError(
+      new Error(
+        '{"error":{"code":429,"message":"Your prepayment credits are depleted. Please go to AI Studio to manage your project and billing.","status":"RESOURCE_EXHAUSTED"}}'
+      )
+    );
+
+    expect(message).not.toContain("quay lại sau");
+    expect(message).toContain("phía Op4U");
+    expect(message).not.toContain("{"); // không lộ chi tiết billing ra người dùng
+  });
+
+  it("vẫn phân biệt được vượt hạn mức thật với hết credit", () => {
+    const overQuota = describeGeminiError(
+      new Error('{"error":{"code":429,"message":"Quota exceeded for quota metric","status":"RESOURCE_EXHAUSTED"}}')
+    );
+    // Vượt hạn mức thì chờ CÓ ích — thông báo phải khác hẳn nhánh hết credit.
+    expect(overQuota).toContain("quay lại sau");
+  });
+
   it("lỗi 403 (project bị từ chối) cho thông báo riêng, không rơi vào nhánh chung", () => {
     const message = describeGeminiError(
       new Error('{"error":{"code":403,"message":"Your project has been denied access.","status":"PERMISSION_DENIED"}}')

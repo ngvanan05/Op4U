@@ -2,14 +2,41 @@ import { GoogleGenAI } from "@google/genai";
 
 let cachedClient: GoogleGenAI | null = null;
 
-/**
- * Client Gemini dùng chung, khởi tạo lười (lazy) từ GEMINI_API_KEY.
- * Chỉ được gọi từ code phía server (Route Handlers) — không bao giờ import
- * file này từ component client, vì API key là secret.
+/*
+ * HAI ĐƯỜNG VÀO GEMINI — chọn bằng biến môi trường, không phải bằng sửa code.
+ *
+ * Cùng một model, cùng một request, cùng một cách đọc response. Khác nhau duy
+ * nhất ở CÁCH TÍNH TIỀN và CÁCH XÁC THỰC:
+ *
+ *   Gemini Developer API (AI Studio)  → API key  → ví Prepay, phải nạp trước
+ *   Vertex AI (Google Cloud)          → ADC      → hoá đơn Cloud, trả sau
+ *
+ * Vì sao cần cả hai: từ 03/2026 Google buộc tài khoản AI Studio mới đi theo
+ * Prepay, và KHÔNG cho chuyển Prepay → Postpay. Hết credit là mọi key trên tài
+ * khoản chết cùng lúc (429 "prepayment credits are depleted"). Vertex AI không
+ * dính ràng buộc đó vì nó dùng Cloud Billing tiêu chuẩn.
+ *
+ * Giữ cả hai đường còn để rollback được ngay: nếu Vertex trục trặc, đổi lại
+ * một biến môi trường là về đường cũ, không phải deploy lại code.
  */
-export function getGeminiClient(): GoogleGenAI {
-  if (cachedClient) return cachedClient;
 
+/** Vertex AI xác thực bằng ADC (không có API key trong request), nên đọc được từ nhiều nguồn. */
+function createVertexClient(): GoogleGenAI {
+  const project = process.env.GOOGLE_CLOUD_PROJECT;
+  if (!project) {
+    throw new Error(
+      "GOOGLE_CLOUD_PROJECT chưa được cấu hình (bắt buộc khi bật Vertex AI). Xem .env.example."
+    );
+  }
+
+  // "global" chứ không phải một region cụ thể: một số model Gemini 3.x chỉ
+  // resolve ở endpoint global, đặt "us-central1" sẽ nhận 404 rất khó đoán.
+  const location = process.env.GOOGLE_CLOUD_LOCATION || "global";
+
+  return new GoogleGenAI({ vertexai: true, project, location });
+}
+
+function createDeveloperApiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error(
@@ -17,7 +44,22 @@ export function getGeminiClient(): GoogleGenAI {
     );
   }
 
-  cachedClient = new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({ apiKey });
+}
+
+/**
+ * Client Gemini dùng chung, khởi tạo lười (lazy).
+ * Chỉ được gọi từ code phía server (Route Handlers) — không bao giờ import
+ * file này từ component client, vì API key là secret.
+ */
+export function getGeminiClient(): GoogleGenAI {
+  if (cachedClient) return cachedClient;
+
+  cachedClient =
+    process.env.GOOGLE_GENAI_USE_VERTEXAI === "true"
+      ? createVertexClient()
+      : createDeveloperApiClient();
+
   return cachedClient;
 }
 
@@ -29,7 +71,8 @@ export function getGeminiClient(): GoogleGenAI {
  *
  *   Free tier, project cũ  → chỉ Gemini 2.x chạy được search (1.500 lượt/tháng)
  *   Free tier, project mới → KHÔNG model nào chạy được, xem bên dưới
- *   Đã bật billing         → Gemini 3.x chạy được (5.000 lượt/tháng miễn phí)
+ *   AI Studio + Prepay     → Gemini 3.x chạy được, nhưng chết khi hết credit
+ *   Vertex AI              → Gemini 3.x chạy được, tính vào hoá đơn Cloud
  *
  * Với project mới trên free tier, cả hai họ model đều bị chặn nhưng theo hai
  * kiểu khác nhau, nên rất dễ tưởng là lỗi code:
@@ -42,8 +85,15 @@ export function getGeminiClient(): GoogleGenAI {
  * phải khớp nhau".
  */
 
+/*
+ * Cho phép ghi đè bằng biến môi trường, vì tên model KHÔNG giống nhau giữa hai
+ * đường vào: alias "-latest" là quy ước của AI Studio, Vertex AI thường yêu cầu
+ * tên có version ("gemini-2.5-flash"). Có nút xoay này thì lúc gặp 404 chỉ phải
+ * sửa .env.local, không phải sửa code rồi deploy lại.
+ */
+
 /** Model dùng cho Lớp 1 (Điều phối) — nhẹ, KHÔNG bật search nên không dính giới hạn trên. */
-export const ROUTER_MODEL = "gemini-flash-lite-latest";
+export const ROUTER_MODEL = process.env.OP4U_ROUTER_MODEL || "gemini-flash-lite-latest";
 
 /**
  * Model dùng cho Lớp 2 (Chuyên đề) — cần reasoning tốt hơn để search + lọc nguồn.
@@ -56,7 +106,7 @@ export const ROUTER_MODEL = "gemini-flash-lite-latest";
  * Dùng alias "-latest" thay vì ghim version cứng vì Google đã từng khai tử
  * model ghim cứng giữa chừng — alias tự trỏ sang bản còn được hỗ trợ.
  */
-export const SPECIALIST_MODEL = "gemini-flash-latest";
+export const SPECIALIST_MODEL = process.env.OP4U_SPECIALIST_MODEL || "gemini-flash-latest";
 
 /**
  * Trích JSON từ text trả về của Gemini, bỏ qua các wrapper markdown code block
@@ -90,6 +140,14 @@ export function describeGeminiError(err: unknown): string {
   console.error("[Op4U][Gemini] Lỗi gốc:", raw);
 
   // --- Nhóm 1: lỗi TẠM THỜI, thử lại có ích ---
+
+  // Bẫy: hết credit Prepay cũng trả về 429 y hệt lỗi vượt hạn mức, nhưng bản
+  // chất ngược nhau — vượt hạn mức thì chờ là hết, hết tiền thì chờ vô ích.
+  // Phải bắt TRƯỚC nhánh 429 chung, nếu không sẽ bảo người dùng đợi mãi.
+  if (/prepayment credits|credits are depleted|billing account/i.test(raw)) {
+    return "Op4U tạm hết hạn mức dịch vụ tìm kiếm. Đây là vấn đề phía Op4U, không phải do bạn — vui lòng báo cho người quản trị.";
+  }
+
   if (/429|quota|resource_exhausted/i.test(raw)) {
     return "Op4U đã tìm kiếm rất nhiều hôm nay và tạm chạm giới hạn. Vui lòng quay lại sau nhé — cảm ơn bạn đã thông cảm.";
   }
