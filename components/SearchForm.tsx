@@ -11,10 +11,12 @@ export interface SearchFormValues {
 
 interface SearchFormProps {
   onSubmit: (values: SearchFormValues) => void;
+  apiKey: string;
+  onApiKeyChange: (value: string) => void;
   disabled?: boolean;
 }
 
-export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
+export default function SearchForm({ onSubmit, apiKey, onApiKeyChange, disabled }: SearchFormProps) {
   const [age, setAge] = useState("");
   const [province, setProvince] = useState("");
   const [description, setDescription] = useState("");
@@ -91,6 +93,28 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
         />
       </label>
 
+      <div className="flex flex-col gap-xxs">
+        <label className={labelClasses}>
+          API key Gemini
+          <input
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby="gemini-key-help"
+            value={apiKey}
+            onChange={(e) => onApiKeyChange(e.target.value)}
+            disabled={disabled}
+            className={inputClasses}
+          />
+        </label>
+        <p id="gemini-key-help" className="font-sans text-caption text-muted-soft">
+          Key chỉ lưu trong tab này sau khi bạn tìm kiếm.{" "}
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="underline">
+            Lấy key ở Google AI Studio
+          </a>
+        </p>
+      </div>
+
       {error && (
         <p role="alert" className="font-sans text-body-sm text-semantic-error">
           {error}
@@ -105,7 +129,7 @@ export default function SearchForm({ onSubmit, disabled }: SearchFormProps) {
         Tìm cơ hội
       </button>
 
-      <p className="text-center font-sans text-caption text-muted-soft">Op4U không lưu thông tin của bạn.</p>
+      <p className="text-center font-sans text-caption text-muted-soft">Thông tin tìm kiếm chỉ dùng trong phiên này.</p>
     </form>
   );
 }

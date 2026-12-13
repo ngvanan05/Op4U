@@ -1,3 +1,4 @@
+import type { GoogleGenAI } from "@google/genai";
 import { describeGeminiError, extractJson, getGeminiClient, SPECIALIST_MODEL } from "../gemini-client";
 import { getTopicGroup } from "../topic-groups";
 import type { OpportunitySource, RawOpportunity, SearchProfile, SpecialistResult, Tier, TopicGroupId } from "../types";
@@ -167,7 +168,9 @@ export function attachSources(
 export async function runSpecialist(
   groupId: TopicGroupId,
   tier: Tier,
-  profile: SearchProfile
+  profile: SearchProfile,
+  client?: GoogleGenAI,
+  usesPersonalKey = false
 ): Promise<SpecialistResult> {
   const group = getTopicGroup(groupId);
 
@@ -176,8 +179,7 @@ export async function runSpecialist(
   }
 
   try {
-    const client = getGeminiClient();
-    const response = await client.models.generateContent({
+    const response = await (client ?? getGeminiClient()).models.generateContent({
       model: SPECIALIST_MODEL,
       contents: group.buildPrompt(profile, tier),
       config: {
@@ -202,7 +204,7 @@ export async function runSpecialist(
       tier,
       rawOpportunities: [],
       searchQueriesUsed: [],
-      error: describeGeminiError(err),
+      error: describeGeminiError(err, usesPersonalKey),
     };
   }
 }

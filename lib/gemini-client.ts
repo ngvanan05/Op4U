@@ -2,6 +2,12 @@ import { GoogleGenAI } from "@google/genai";
 
 let cachedClient: GoogleGenAI | null = null;
 
+export class MissingGeminiKeyError extends Error {
+  constructor() {
+    super("Nhập API key Gemini trên trang tìm kiếm để tiếp tục.");
+  }
+}
+
 /*
  * HAI ĐƯỜNG VÀO GEMINI — chọn bằng biến môi trường, không phải bằng sửa code.
  *
@@ -39,9 +45,7 @@ function createVertexClient(): GoogleGenAI {
 function createDeveloperApiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error(
-      "GEMINI_API_KEY chưa được cấu hình. Thêm vào .env.local (xem .env.example)."
-    );
+    throw new MissingGeminiKeyError();
   }
 
   return new GoogleGenAI({ apiKey });
@@ -52,7 +56,9 @@ function createDeveloperApiClient(): GoogleGenAI {
  * Chỉ được gọi từ code phía server (Route Handlers) — không bao giờ import
  * file này từ component client, vì API key là secret.
  */
-export function getGeminiClient(): GoogleGenAI {
+export function getGeminiClient(apiKey?: string): GoogleGenAI {
+  // Keys supplied by visitors belong to the current request only.
+  if (apiKey) return new GoogleGenAI({ apiKey });
   if (cachedClient) return cachedClient;
 
   cachedClient =
@@ -134,8 +140,23 @@ export function extractJson<T>(text: string): T | null {
  * kỹ thuật bị nuốt hoàn toàn và chính người phát triển cũng không biết
  * chuyện gì đã xảy ra.
  */
-export function describeGeminiError(err: unknown): string {
+export function describeGeminiError(err: unknown, usesPersonalKey = false): string {
   const raw = err instanceof Error ? err.message : String(err);
+
+  if (err instanceof MissingGeminiKeyError) return err.message;
+
+  if (usesPersonalKey) {
+    if (/prepayment credits|credits are depleted|billing account/i.test(raw)) {
+      return "Kiểm tra thanh toán và số dư của dự án Gemini gắn với key này.";
+    }
+    if (/429|quota|resource_exhausted/i.test(raw)) {
+      return "Dự án Gemini của bạn đã chạm hạn mức. Kiểm tra quota Google Search grounding rồi thử lại.";
+    }
+    if (/api.key.not.valid|api_key_invalid|unauthenticated|permission.denied|\b40[13]\b/i.test(raw)) {
+      return "Gemini từ chối API key. Kiểm tra key và quyền truy cập trong Google AI Studio.";
+    }
+    return "Gemini chưa xử lý được lượt tìm kiếm. Kiểm tra quyền dùng model và Google Search grounding rồi thử lại.";
+  }
 
   console.error("[Op4U][Gemini] Lỗi gốc:", raw);
 

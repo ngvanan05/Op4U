@@ -1,3 +1,4 @@
+import type { GoogleGenAI } from "@google/genai";
 import { extractJson, getGeminiClient, ROUTER_MODEL } from "../gemini-client";
 import { TOPIC_GROUP_IDS } from "../topic-groups";
 import {
@@ -67,8 +68,10 @@ function normalizeClarifyQuestion(
   return { text: raw.text, options };
 }
 
-export async function runOrchestrator(profile: SearchProfile): Promise<OrchestratorResult> {
-  const client = getGeminiClient();
+export async function runOrchestrator(
+  profile: SearchProfile,
+  client: GoogleGenAI = getGeminiClient()
+): Promise<OrchestratorResult> {
   const response = await client.models.generateContent({
     model: ROUTER_MODEL,
     contents: buildOrchestratorPrompt(profile),

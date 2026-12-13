@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runSpecialist } from "../../../../lib/agents/specialist";
 import { aggregateResults } from "../../../../lib/agents/aggregator";
-import { describeGeminiError } from "../../../../lib/gemini-client";
+import { describeGeminiError, getGeminiClient, MissingGeminiKeyError } from "../../../../lib/gemini-client";
 import { getTopicGroup, TOPIC_GROUP_IDS } from "../../../../lib/topic-groups";
 import { AGE_MAX, AGE_MIN, type SearchProfile, type Tier, type TopicGroupId } from "../../../../lib/types";
+
+export const maxDuration = 60;
 
 interface ExpandRequestBody {
   age?: number;
@@ -64,16 +66,21 @@ export async function POST(request: NextRequest) {
   }
   const { profile, selectedGroups, tier } = validated;
 
+  const apiKey = request.headers.get("x-op4u-gemini-key")?.trim();
   try {
+    const client = getGeminiClient(apiKey);
     // Chạy song song Lớp 2 cho các nhóm chỉ định (Tầng 1 hoặc Tầng 2 tùy `tier`),
     // không chạy lại Lớp 1 (Điều phối).
     const specialistResults = await Promise.all(
-      selectedGroups.map((groupId) => runSpecialist(groupId, tier, profile))
+      selectedGroups.map((groupId) => runSpecialist(groupId, tier, profile, client, Boolean(apiKey)))
     );
 
     const aggregated = aggregateResults(specialistResults, selectedGroups, tier);
     return NextResponse.json(aggregated);
   } catch (err) {
-    return NextResponse.json({ status: "error", message: describeGeminiError(err) }, { status: 500 });
+    return NextResponse.json(
+      { status: "error", message: describeGeminiError(err, Boolean(apiKey)) },
+      { status: err instanceof MissingGeminiKeyError ? 400 : 500 }
+    );
   }
 }

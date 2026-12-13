@@ -7,7 +7,7 @@ import GradientOrb from "../../components/GradientOrb";
 import MoreTopicGroups from "../../components/MoreTopicGroups";
 import ResultGroup from "../../components/ResultGroup";
 import ScrollReveal from "../../components/ScrollReveal";
-import { loadSearchState, saveSearchState, type StoredSearchState } from "../../lib/session-storage";
+import { loadGeminiApiKey, loadSearchState, saveSearchState, searchRequestHeaders, type StoredSearchState } from "../../lib/session-storage";
 import { TOPIC_GROUPS } from "../../lib/topic-groups";
 import type { AggregatedResult, TopicGroupId } from "../../lib/types";
 
@@ -50,7 +50,7 @@ export default function ResultsPage() {
     try {
       const response = await fetch("/api/search/expand", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: searchRequestHeaders(loadGeminiApiKey()),
         body: JSON.stringify({ ...state.profile, selectedGroups: state.selectedGroups, tier: "global" }),
       });
       const data: (AggregatedResult & { status: "ok" }) | { status: "error"; message: string } =
@@ -81,7 +81,7 @@ export default function ResultsPage() {
     try {
       const response = await fetch("/api/search/expand", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: searchRequestHeaders(loadGeminiApiKey()),
         body: JSON.stringify({ ...state.profile, selectedGroups: [groupId], tier: "vn" }),
       });
       const data: (AggregatedResult & { status: "ok" }) | { status: "error"; message: string } =

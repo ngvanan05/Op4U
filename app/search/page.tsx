@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ClarifyQuestion from "../../components/ClarifyQuestion";
 import GradientOrb from "../../components/GradientOrb";
 import SearchForm, { type SearchFormValues } from "../../components/SearchForm";
 import SearchProgress from "../../components/SearchProgress";
-import { saveSearchState } from "../../lib/session-storage";
+import { loadGeminiApiKey, saveGeminiApiKey, saveSearchState, searchRequestHeaders } from "../../lib/session-storage";
 import type { AggregatedResult, ClarifyQuestion as ClarifyQuestionType, TopicGroupId } from "../../lib/types";
 
 type SearchApiResponse =
@@ -16,20 +16,26 @@ type SearchApiResponse =
 
 export default function SearchPage() {
   const router = useRouter();
+  const [apiKey, setApiKey] = useState("");
   const [profile, setProfile] = useState<SearchFormValues | null>(null);
   const [clarifyQuestion, setClarifyQuestion] = useState<ClarifyQuestionType | null>(null);
   const [selectedGroups, setSelectedGroups] = useState<TopicGroupId[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setApiKey(loadGeminiApiKey());
+  }, []);
+
   async function runSearch(values: SearchFormValues, clarifyAnswer: string | null) {
     setLoading(true);
     setError(null);
 
     try {
+      saveGeminiApiKey(apiKey);
       const response = await fetch("/api/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: searchRequestHeaders(apiKey),
         body: JSON.stringify({ ...values, clarifyAnswer }),
       });
       const data: SearchApiResponse = await response.json();
@@ -102,7 +108,13 @@ export default function SearchPage() {
           </p>
 
           <div className="mt-xl w-full max-w-[520px]">
-            {!loading && !clarifyQuestion && <SearchForm onSubmit={handleFormSubmit} disabled={loading} />}
+            {!loading && !clarifyQuestion && (
+              <SearchForm
+                onSubmit={handleFormSubmit}
+                apiKey={apiKey}
+                onApiKeyChange={setApiKey}
+              />
+            )}
 
             {clarifyQuestion && !loading && (
               <ClarifyQuestion question={clarifyQuestion} onAnswer={handleClarifyAnswer} />

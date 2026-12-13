@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { describeGeminiError } from "../../lib/gemini-client";
+import { describeGeminiError, getGeminiClient } from "../../lib/gemini-client";
 
 // Hàm này cố ý console.error lỗi gốc để người phát triển debug được.
 // Tắt tiếng trong test để output không bị nhiễu.
@@ -95,5 +95,22 @@ describe("describeGeminiError", () => {
       "[Op4U][Gemini] Lỗi gốc:",
       "chi tiết kỹ thuật cần giữ lại cho dev"
     );
+  });
+});
+
+describe("Gemini API key supplied by the visitor", () => {
+  it("creates a separate client for each request", () => {
+    const key = "test-personal-key";
+    expect(getGeminiClient(key)).not.toBe(getGeminiClient(key));
+  });
+
+  it("keeps provider error details out of the response and logs", () => {
+    const log = vi.mocked(console.error);
+    log.mockClear();
+    const secret = "test-personal-key";
+    const message = describeGeminiError(new Error(`API_KEY_INVALID: ${secret}`), true);
+    expect(message).toContain("Gemini từ chối API key");
+    expect(message).not.toContain(secret);
+    expect(log).not.toHaveBeenCalled();
   });
 });

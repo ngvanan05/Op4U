@@ -102,11 +102,11 @@ Kết quả chia theo nhóm, kèm nút "Xem thêm cơ hội quốc tế"
 | Layer | Công nghệ |
 |---|---|
 | Framework | [Next.js 14](https://nextjs.org/) (App Router) + React 18 + TypeScript |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) + [Newsreader](https://fonts.google.com/specimen/Newsreader)/[Inter](https://fonts.google.com/specimen/Inter) (`next/font/google`) |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) + [Newsreader](https://fonts.google.com/specimen/Newsreader)/[Inter](https://fonts.google.com/specimen/Inter) (Fontsource) |
 | AI | [Gemini API](https://ai.google.dev/) qua `@google/genai`, Google Search grounding |
 | Testing | [Vitest](https://vitest.dev/) — 40 unit test |
 | State | Không database — state chỉ tồn tại trong 1 request hoặc `sessionStorage` phía trình duyệt |
-| Deploy | Google AI Studio (Import from GitHub) → Cloud Run |
+| Deploy | Vercel hoặc Google AI Studio → Cloud Run |
 
 ## Cấu trúc thư mục
 
@@ -208,6 +208,14 @@ npm test
 22 unit test cho toàn bộ logic lõi: citation gate, orchestrator (chọn nhóm, câu hỏi làm rõ), aggregator (matchNote, xếp hạng, tổng hợp), topic-groups (prompt building). Kịch bản kiểm chứng thủ công đầy đủ (search thật, deadline, giấy tờ, mở rộng quốc tế) nằm ở [`specs/001-op4u/quickstart.md`](./specs/001-op4u/quickstart.md).
 
 ## Triển khai
+
+### Vercel
+
+Import repo vào Vercel và chọn framework Next.js. Người dùng có thể điền API key Gemini trực tiếp trên trang tìm kiếm. Key được giữ trong tab hiện tại, gửi đến API của Op4U khi tìm kiếm và dùng để gọi Gemini từ server. Bản demo công khai có thể chạy theo cách này mà không cần cấu hình một key dùng chung.
+
+Với bản dùng riêng, có thể thêm `GEMINI_API_KEY` trong **Settings → Environment Variables** để làm key mặc định. Bật **Sensitive** cho biến trên Production hoặc Preview.
+
+### Google AI Studio và Cloud Run
 
 1. Push code lên GitHub (repo này).
 2. Google AI Studio → **New app** → nút "+" trong ô prompt → **Import from GitHub** → dán link repo.

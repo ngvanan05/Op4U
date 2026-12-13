@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { runOrchestrator } from "../../../lib/agents/orchestrator";
 import { runSpecialist } from "../../../lib/agents/specialist";
 import { aggregateResults } from "../../../lib/agents/aggregator";
-import { describeGeminiError } from "../../../lib/gemini-client";
+import { describeGeminiError, getGeminiClient, MissingGeminiKeyError } from "../../../lib/gemini-client";
 import { AGE_MAX, AGE_MIN, type SearchProfile } from "../../../lib/types";
+
+export const maxDuration = 60;
 
 interface SearchRequestBody {
   age?: number;
@@ -46,8 +48,10 @@ export async function POST(request: NextRequest) {
   }
   const { profile } = validated;
 
+  const apiKey = request.headers.get("x-op4u-gemini-key")?.trim();
   try {
-    const orchestratorResult = await runOrchestrator(profile);
+    const client = getGeminiClient(apiKey);
+    const orchestratorResult = await runOrchestrator(profile, client);
 
     if (orchestratorResult.needsClarification && orchestratorResult.clarifyQuestion) {
       return NextResponse.json({
@@ -60,13 +64,16 @@ export async function POST(request: NextRequest) {
 
     // Lớp 2 chạy song song (Promise.all) — bắt buộc để không cộng dồn độ trễ.
     const specialistResults = await Promise.all(
-      selectedGroups.map((groupId) => runSpecialist(groupId, "vn", profile))
+      selectedGroups.map((groupId) => runSpecialist(groupId, "vn", profile, client, Boolean(apiKey)))
     );
 
     const aggregated = aggregateResults(specialistResults, selectedGroups, "vn");
 
     return NextResponse.json(aggregated);
   } catch (err) {
-    return NextResponse.json({ status: "error", message: describeGeminiError(err) }, { status: 500 });
+    return NextResponse.json(
+      { status: "error", message: describeGeminiError(err, Boolean(apiKey)) },
+      { status: err instanceof MissingGeminiKeyError ? 400 : 500 }
+    );
   }
 }
