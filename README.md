@@ -9,7 +9,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Gemini API](https://img.shields.io/badge/Gemini_API-Search_Grounding-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Tests](https://img.shields.io/badge/tests-40_passing-brightgreen)](./tests/unit)
+[![Tests](https://img.shields.io/badge/tests-47_passing-brightgreen)](./tests/unit)
 [![AI Riser Vietnam 2026](https://img.shields.io/badge/AI_Riser-Vietnam_2026-FF6B35)](https://www.airiservietnam.com/)
 
 </div>
@@ -104,7 +104,7 @@ Kết quả chia theo nhóm, kèm nút "Xem thêm cơ hội quốc tế"
 | Framework | [Next.js 14](https://nextjs.org/) (App Router) + React 18 + TypeScript |
 | Styling | [Tailwind CSS](https://tailwindcss.com/) + [Newsreader](https://fonts.google.com/specimen/Newsreader)/[Inter](https://fonts.google.com/specimen/Inter) (Fontsource) |
 | AI | [Gemini API](https://ai.google.dev/) qua `@google/genai`, Google Search grounding |
-| Testing | [Vitest](https://vitest.dev/) — 40 unit test |
+| Testing | [Vitest](https://vitest.dev/) — 47 unit test |
 | State | Không database — state chỉ tồn tại trong 1 request hoặc `sessionStorage` phía trình duyệt |
 | Deploy | Vercel hoặc Google AI Studio → Cloud Run |
 
@@ -205,7 +205,7 @@ Contract đầy đủ tại [`specs/001-op4u/contracts/search-api.md`](./specs/0
 npm test
 ```
 
-22 unit test cho toàn bộ logic lõi: citation gate, orchestrator (chọn nhóm, câu hỏi làm rõ), aggregator (matchNote, xếp hạng, tổng hợp), topic-groups (prompt building). Kịch bản kiểm chứng thủ công đầy đủ (search thật, deadline, giấy tờ, mở rộng quốc tế) nằm ở [`specs/001-op4u/quickstart.md`](./specs/001-op4u/quickstart.md).
+47 unit test cho toàn bộ logic lõi: citation gate, orchestrator (chọn nhóm, câu hỏi làm rõ), aggregator (matchNote, xếp hạng, tổng hợp), topic-groups (prompt building). Kịch bản kiểm chứng thủ công đầy đủ (search thật, deadline, giấy tờ, mở rộng quốc tế) nằm ở [`specs/001-op4u/quickstart.md`](./specs/001-op4u/quickstart.md).
 
 ## Triển khai
 
@@ -234,7 +234,7 @@ Chi tiết đầy đủ ở [`spec-ky-thuat-hoan-chinh-co-hoi-cua-toi.md`](./spe
 
 Checklist theo yêu cầu nộp bài AI Riser Vietnam 2026 (hạn **30/08/2026**):
 
-- [x] Ứng dụng hoàn chỉnh — 3 user story (tìm cơ hội, câu hỏi làm rõ, mở rộng quốc tế), tích hợp Google Calendar, 40 test pass, build production sạch
+- [x] Ứng dụng hoàn chỉnh — 3 user story (tìm cơ hội, câu hỏi làm rõ, mở rộng quốc tế), tích hợp Google Calendar, 47 test pass, build production sạch
 - [ ] Test với `GEMINI_API_KEY` thật, đo thời gian phản hồi và số lượt search thực tế
 - [ ] Import vào Google AI Studio
 - [ ] Deploy Cloud Run

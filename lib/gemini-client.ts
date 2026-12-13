@@ -136,9 +136,8 @@ export function extractJson<T>(text: string): T | null {
  * project bị cấm, model bị khai tử) là nói dối họ, khiến họ ngồi đợi một thứ
  * không bao giờ đến.
  *
- * Hàm này chạy phía server nên luôn ghi lỗi gốc ra log — nếu không, chi tiết
- * kỹ thuật bị nuốt hoàn toàn và chính người phát triển cũng không biết
- * chuyện gì đã xảy ra.
+ * Ghi lỗi gốc với cấu hình Gemini của server. Với key do người dùng
+ * cung cấp, lỗi thô không được ghi log hoặc đưa vào phản hồi.
  */
 export function describeGeminiError(err: unknown, usesPersonalKey = false): string {
   const raw = err instanceof Error ? err.message : String(err);
