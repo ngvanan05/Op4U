@@ -5,6 +5,8 @@
 
 **Kể hoàn cảnh của bạn. AI tìm thật trên mạng. Bạn nhận cơ hội — kèm nguồn dẫn chứng thật.**
 
+[**Dùng thử Op4U trên Vercel**](https://op4u.vercel.app/)
+
 [![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
